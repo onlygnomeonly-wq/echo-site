@@ -284,6 +284,8 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding
 .shotlist{margin-top:10px}
 .crumb a+a{margin-left:2px}
 @media(max-width:640px){.photos{grid-template-columns:1fr}}
+.dnote{margin:-6px 0 14px;font-size:13px;color:var(--ok);background:rgba(74,210,149,.1);border:1px solid rgba(74,210,149,.3);border-radius:8px;padding:7px 10px}
+.mbox h2{margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -301,6 +303,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding
 
 <div class="modal" id="modal" hidden><form class="mbox" id="form">
   <h2 id="mTitle">Upload a plugin</h2>
+  <div class="dnote" id="dNote" hidden><span id="dState">Restored your unsaved changes</span> · <button type="button" class="linkbtn" id="dDiscard">Start over</button></div>
   <div class="f">
     <label class="w" data-m="new edit">Name<input id="f-name" maxlength="40" placeholder="EchoRTP"></label>
     <label class="w" data-m="new edit">Short tagline<input id="f-tag" maxlength="110" placeholder="Random teleport with a /rtp menu and 1v1 queue"></label>
@@ -393,6 +396,7 @@ let mainPhoto=null,shotItems=[],pasteTarget="shots";
 const MAXSHOTS=12,isImg=f=>f&&/^image\/(png|jpeg|webp|gif)$/.test(f.type);
 const prev=it=>it.file?(it.prev||(it.prev=URL.createObjectURL(it.file))):safeUrl(it.url);
 function renderPhotos(){
+  if(!restoring)setTimeout(snapDraft,0);
   const z=$("#z-main");
   z.innerHTML=mainPhoto?`<img src="${prev(mainPhoto)}" alt="Main photo"><button type="button" class="zx" data-rmmain aria-label="Remove main photo">×</button>`:`<span class="zi">＋</span><b>Main photo</b><small>Click, drop a file, or press Ctrl+V to paste</small>`;
   $("#f-shotlist").innerHTML=shotItems.map((it,i)=>`<div><img src="${prev(it)}" alt=""><button type="button" data-rm="${i}" aria-label="Remove photo">×</button></div>`).join("");
@@ -551,7 +555,33 @@ async function uploadFile(file,folder){
   return r.url;
 }
 
+// drafts: whatever you type or add in the form is kept if you click off, close it or refresh
+const drafts={},DF=["f-name","f-tag","f-mc","f-ver","f-desc","f-notes","f-link"];
+let dKey="",restoring=false,dTimer=0;
+const checked=sel=>[...document.querySelectorAll(sel+" input:checked")].map(c=>c.value);
+function snapDraft(){
+  if(!dKey||restoring)return;
+  const d={fields:{},cats:checked("#f-cats"),plats:checked("#f-plats"),mainPhoto,shotItems:shotItems.slice(),file:$("#f-file").files[0]||null,at:Date.now()};
+  DF.forEach(id=>d.fields[id]=$("#"+id).value);
+  drafts[dKey]=d;
+  clearTimeout(dTimer);dTimer=setTimeout(()=>ls.set("echoDraft:"+dKey,JSON.stringify({fields:d.fields,cats:d.cats,plats:d.plats,at:d.at})),300);
+  $("#dState").textContent="Draft saved";$("#dNote").hidden=false;
+}
+function dropDraft(k){delete drafts[k];ls.set("echoDraft:"+k,"")}
+function applyDraft(d){
+  restoring=true;
+  DF.forEach(id=>{if(d.fields&&id in d.fields)$("#"+id).value=d.fields[id]});
+  if(d.cats)document.querySelectorAll("#f-cats input").forEach(c=>c.checked=d.cats.includes(c.value));
+  if(d.plats)document.querySelectorAll("#f-plats input").forEach(c=>c.checked=d.plats.includes(c.value));
+  if("mainPhoto" in d){mainPhoto=d.mainPhoto;shotItems=d.shotItems.slice();renderPhotos()}
+  if(d.file){try{const dt=new DataTransfer();dt.items.add(d.file);$("#f-file").files=dt.files}catch(e){}}
+  restoring=false;
+}
+$("#form").addEventListener("input",snapDraft);
+$("#form").addEventListener("change",snapDraft);
+$("#dDiscard").onclick=()=>{const k=dKey,p=P.find(x=>x.id===editId);dropDraft(k);openForm(mode,p)};
 function openForm(m,p){
+  restoring=true;
   mode=m;editId=p?.id||null;
   $("#mTitle").textContent={new:"Upload a plugin",edit:"Edit "+(p?.name||""),update:"Post an update for "+(p?.name||"")}[m];
   $("#fSave").textContent=m==="update"?"Post update":m==="edit"?"Save changes":"Publish";
@@ -559,7 +589,12 @@ function openForm(m,p){
   $("#f-name").value=p?.name||"";$("#f-tag").value=p?.tagline||"";document.querySelectorAll("#f-cats input").forEach(c=>c.checked=p?catsOf(p).includes(c.value):false);$("#f-mc").value=p?.mc||"Paper 1.21.11";
   $("#f-ver").value=m==="update"?"":p?.version||"1.0.0";$("#f-desc").value=p?.desc||"";$("#f-notes").value="";$("#f-link").value=p?.link||"";document.querySelectorAll("#f-plats input").forEach(c=>c.checked=p?platsOf(p).includes(c.value):c.value==="Paper");$("#f-file").value="";$("#f-banner").value="";$("#f-shots").value="";
   mainPhoto=p&&safeUrl(p.bannerUrl)?{url:p.bannerUrl}:null;shotItems=p?shots(p).map(u=>({url:u})):[];pasteTarget="shots";renderPhotos();
-  $("#fMsg").textContent="";$("#fMsg").className="msg";$("#modal").hidden=false;
+  $("#fMsg").textContent="";$("#fMsg").className="msg";
+  dKey=m+":"+(p?.id||"new");restoring=false;
+  let d=drafts[dKey];
+  if(!d){try{d=JSON.parse(ls.get("echoDraft:"+dKey)||"null")}catch(e){d=null}}
+  if(d){applyDraft(d);$("#dNote").hidden=false;$("#dState").textContent="Restored your unsaved changes"}else $("#dNote").hidden=true;
+  $("#modal").hidden=false;
 }
 $("#form").addEventListener("submit",async e=>{
   e.preventDefault();const msg=$("#fMsg"),btn=$("#fSave");
@@ -588,7 +623,7 @@ $("#form").addEventListener("submit",async e=>{
     if(mode==="update"){prod.updatedAt=now;prod.updates=[...(old.updates||[]),{v:prod.version,n:v("#f-notes"),at:now}]}
     msg.textContent="Saving…";
     await api("/api/products",{action:"save",product:prod});
-    $("#modal").hidden=true;await load();
+    dropDraft(dKey);$("#modal").hidden=true;await load();
     if(mode==="new")location.hash="#p-"+prod.id;
   }catch(err){msg.className="msg err";msg.textContent="Couldn't save: "+err.message}
   btn.disabled=false;
