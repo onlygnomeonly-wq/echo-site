@@ -15,6 +15,7 @@ export default async function handler(req, res) {
             "application/octet-stream", "image/png", "image/jpeg", "image/webp", "image/gif",
           ],
           maximumSizeInBytes: 100 * 1024 * 1024,
+          addRandomSuffix: false, // keep the real file name for downloads
         };
       },
       onUploadCompleted: async () => {},

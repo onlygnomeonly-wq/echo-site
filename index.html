@@ -266,6 +266,24 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding
 .shotlist img{width:100%;height:100%;object-fit:cover;display:block}
 .shotlist button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.75);color:#fff;cursor:pointer;font-size:15px;line-height:1}
 .shotlist button:hover{background:var(--red)}
+.cats label{min-width:0}
+.flab2{font-size:13px;color:var(--mute);font-weight:500;margin-bottom:6px}
+.photos{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+.drop{position:relative;border:2px dashed var(--line);border-radius:10px;background:var(--bg);min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:12px;cursor:pointer;color:var(--mute);transition:border-color .15s,background .15s;overflow:hidden}
+.drop:hover,.drop.over{border-color:var(--blue);background:rgba(61,139,255,.07)}
+.drop.tgt{border-color:var(--blue);border-style:solid}
+.drop b{color:var(--ink);font-size:14px}
+.drop small{font-size:12px}
+.drop .zi{font-size:22px;line-height:1;color:var(--ice)}
+.drop:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+.dmain img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.zx{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.75);color:#fff;cursor:pointer;font-size:16px;z-index:1}
+.zx:hover{background:var(--red)}
+.drop.flash{animation:flash .6s ease-out}
+@keyframes flash{0%{background:rgba(61,139,255,.35)}100%{background:var(--bg)}}
+.shotlist{margin-top:10px}
+.crumb a+a{margin-left:2px}
+@media(max-width:640px){.photos{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -286,16 +304,18 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding
   <div class="f">
     <label class="w" data-m="new edit">Name<input id="f-name" maxlength="40" placeholder="EchoRTP"></label>
     <label class="w" data-m="new edit">Short tagline<input id="f-tag" maxlength="110" placeholder="Random teleport with a /rtp menu and 1v1 queue"></label>
-    <label data-m="new edit">Category<select id="f-cat"></select></label>
+    <div class="w" data-m="new edit" style="font-size:13px;color:var(--mute);font-weight:500">Categories <span class="hint">Pick as many as fit</span><div class="plats cats" id="f-cats"></div></div>
     <label data-m="new edit">Minecraft versions<input id="f-mc" placeholder="Paper 1.21.11"></label>
     <div class="w" data-m="new edit" style="font-size:13px;color:var(--mute);font-weight:500">Works on<div class="plats" id="f-plats"></div></div>
     <label data-m="new update">Version<input id="f-ver" placeholder="1.0.0"></label>
     <label class="w" data-m="new edit">Description <span class="hint">Blank line = new paragraph, "# " = heading, "- " = bullet</span><textarea id="f-desc" rows="7"></textarea></label>
     <label class="w" data-m="update">What changed<textarea id="f-notes" rows="4" placeholder="- Fixed the /rtpq queue&#10;- New config option"></textarea></label>
     <label data-m="new update">Plugin file (.jar or .zip) <span class="hint">Up to 100 MB</span><input id="f-file" type="file" accept=".jar,.zip"></label>
-    <label data-m="new edit">Main photo <span class="hint">Shown first, wide image works best</span><input id="f-banner" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
-    <label class="w" data-m="new edit">More photos <span class="hint">Pick several at once (up to 12). People swipe through them after the main photo</span><input id="f-shots" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple></label>
-    <div class="w shotlist" id="f-shotlist" data-m="edit"></div>
+    <div class="w" data-m="new edit"><div class="flab2">Photos <span class="hint">The main photo shows first. Click a box, drag files onto it, or take a screenshot and press Ctrl+V</span></div>
+      <div class="photos"><div class="drop dmain" id="z-main" data-z="main" tabindex="0" role="button" aria-label="Main photo"></div>
+      <div class="drop dshots" id="z-shots" data-z="shots" tabindex="0" role="button" aria-label="Add more photos"><span class="zi">＋</span><b>More photos</b><small></small></div></div>
+      <div class="shotlist" id="f-shotlist"></div>
+      <input id="f-banner" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden><input id="f-shots" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden></div>
     <label class="w" data-m="new edit update">Or a download link <span class="hint">Used if there is no uploaded file</span><input id="f-link" type="url" placeholder="https://"></label>
   </div>
   <div class="msg" id="fMsg"></div>
@@ -315,7 +335,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding
 {
 const LOGO="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjMDcwYjE0Ii8+PHBvbHlnb24gcG9pbnRzPSIzNCwyNCA1MSwzMy42IDM0LDQzLjIgMTcsMzMuNiIgZmlsbD0iI2E5ZDJmZiIvPjxwb2x5Z29uIHBvaW50cz0iMTcsMzMuNiAzNCw0My4yIDM0LDY4IDE3LDU4LjQiIGZpbGw9IiMzZDhiZmYiLz48cG9seWdvbiBwb2ludHM9IjM0LDQzLjIgNTEsMzMuNiA1MSw1OC40IDM0LDY4IiBmaWxsPSIjMWY1ZmQ2Ii8+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMSAuNTY0NyAwIDEgMCAwKSIgZmlsbD0iIzBiMWQ0NSI+PHJlY3QgeD0iMjEiIHk9IjI5IiB3aWR0aD0iMy40IiBoZWlnaHQ9IjE2Ii8+PHJlY3QgeD0iMjEiIHk9IjI5IiB3aWR0aD0iOS41IiBoZWlnaHQ9IjMuMiIvPjxyZWN0IHg9IjIxIiB5PSIzNS40IiB3aWR0aD0iOCIgaGVpZ2h0PSIzLjIiLz48cmVjdCB4PSIyMSIgeT0iNDEuOCIgd2lkdGg9IjkuNSIgaGVpZ2h0PSIzLjIiLz48L2c+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjQuMiI+PHBhdGggZD0iTTYxLjkgNDAuMkE5IDkgMCAwIDEgNjEuOSA1MS44IiBzdHJva2U9IiMzZDhiZmYiLz48cGF0aCBkPSJNNjcuMyAzNS43QTE2IDE2IDAgMCAxIDY3LjMgNTYuMyIgc3Ryb2tlPSIjMmE2ZmQ2Ii8+PHBhdGggZD0iTTcyLjYgMzEuMkEyMyAyMyAwIDAgMSA3Mi42IDYwLjgiIHN0cm9rZT0iIzFkNGY5ZSIvPjwvZz48L3N2Zz4K";
 const DISCORD="https://discord.gg/KeXauHMC3m";
-const CATS=["Gameplay","Economy","Utility","Staff","Events","Cosmetic"];
+const CATS=["Gameplay","Economy","PvP","Minigames","Survival","Events","Seasonal","Cosmetic","Chat","Utility","Staff","Moderation","Anticheat","Fun"];
 const PLATS=["Paper","Spigot","Purpur","Folia","Fabric","Velocity"];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -326,7 +346,8 @@ const RINGS=`<svg class="rings" viewBox="0 0 400 400" fill="none" stroke="#3d8bf
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let pageKey="",tabKey="";
 function countUp(){if(RM)return;document.querySelectorAll(".stat b[data-n]").forEach(el=>{const n=+el.dataset.n,t0=performance.now();const step=t=>{if(!el.isConnected)return;const k=Math.min(1,(t-t0)/900);el.textContent=fmt(Math.round(n*(1-(1-k)**3)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
-$("#f-cat").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
+$("#f-cats").innerHTML=CATS.map(c=>`<label><input type="checkbox" value="${c}">${c}</label>`).join("");
+const catsOf=p=>{const c=Array.isArray(p.categories)?p.categories.filter(x=>typeof x==="string"):[];return c.length?c:(p.category?[p.category]:[])};
 $("#f-plats").innerHTML=PLATS.map(x=>`<label><input type="checkbox" value="${x}">${x}</label>`).join("");
 const platsOf=p=>Array.isArray(p.platforms)?p.platforms.filter(x=>typeof x==="string"):[];
 const tagHtml=p=>platsOf(p).map(x=>`<span class="tag">${esc(x)}</span>`).join("");
@@ -367,9 +388,43 @@ $("#lbNext").onclick=e=>{e.stopPropagation();lbI=(lbI+1)%LB.length;showLb()};
 $("#lbClose").onclick=()=>$("#lb").hidden=true;
 $("#lb").addEventListener("click",e=>{if(e.target.id==="lb")$("#lb").hidden=true});
 addEventListener("keydown",e=>{if($("#lb").hidden)return;if(e.key==="Escape")$("#lb").hidden=true;else if(e.key==="ArrowLeft")$("#lbPrev").click();else if(e.key==="ArrowRight")$("#lbNext").click()});
-let editShots=[];
-function renderShotList(){$("#f-shotlist").innerHTML=editShots.map((u,i)=>`<div><img src="${safeUrl(u)}" alt=""><button type="button" data-rm="${i}" aria-label="Remove screenshot">×</button></div>`).join("")}
-$("#f-shotlist").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b){editShots.splice(+b.dataset.rm,1);renderShotList()}});
+// photo boxes: click to choose, drag files on, or paste a screenshot with Ctrl+V
+let mainPhoto=null,shotItems=[],pasteTarget="shots";
+const MAXSHOTS=12,isImg=f=>f&&/^image\/(png|jpeg|webp|gif)$/.test(f.type);
+const prev=it=>it.file?(it.prev||(it.prev=URL.createObjectURL(it.file))):safeUrl(it.url);
+function renderPhotos(){
+  const z=$("#z-main");
+  z.innerHTML=mainPhoto?`<img src="${prev(mainPhoto)}" alt="Main photo"><button type="button" class="zx" data-rmmain aria-label="Remove main photo">×</button>`:`<span class="zi">＋</span><b>Main photo</b><small>Click, drop a file, or press Ctrl+V to paste</small>`;
+  $("#f-shotlist").innerHTML=shotItems.map((it,i)=>`<div><img src="${prev(it)}" alt=""><button type="button" data-rm="${i}" aria-label="Remove photo">×</button></div>`).join("");
+  $("#z-shots").querySelector("small").textContent=`${shotItems.length} / ${MAXSHOTS} · Click, drop files, or press Ctrl+V to paste`;
+  document.querySelectorAll(".drop").forEach(d=>d.classList.toggle("tgt",d.dataset.z===pasteTarget));
+}
+function addPhotos(files,where){
+  const imgs=[...files].filter(isImg);
+  if(!imgs.length){$("#fMsg").textContent="That isn't a photo (PNG, JPG, WEBP or GIF).";$("#fMsg").className="msg err";return}
+  $("#fMsg").textContent="";
+  if(where==="main"){mainPhoto={file:imgs[0]};if(imgs.length>1)imgs.slice(1).forEach(f=>shotItems.length<MAXSHOTS&&shotItems.push({file:f}))}
+  else imgs.forEach(f=>shotItems.length<MAXSHOTS&&shotItems.push({file:f}));
+  renderPhotos();
+}
+document.querySelectorAll(".drop").forEach(d=>{
+  const inp=d.dataset.z==="main"?$("#f-banner"):$("#f-shots");
+  d.addEventListener("click",e=>{if(e.target.closest("[data-rmmain]")){mainPhoto=null;renderPhotos();return}pasteTarget=d.dataset.z;renderPhotos();inp.click()});
+  d.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();inp.click()}});
+  d.addEventListener("focus",()=>{pasteTarget=d.dataset.z;renderPhotos()});
+  d.addEventListener("dragover",e=>{e.preventDefault();d.classList.add("over")});
+  d.addEventListener("dragleave",()=>d.classList.remove("over"));
+  d.addEventListener("drop",e=>{e.preventDefault();d.classList.remove("over");pasteTarget=d.dataset.z;addPhotos(e.dataTransfer.files,d.dataset.z)});
+  inp.addEventListener("change",()=>{addPhotos(inp.files,d.dataset.z);inp.value=""});
+});
+$("#f-shotlist").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b){shotItems.splice(+b.dataset.rm,1);renderPhotos()}});
+document.addEventListener("paste",e=>{
+  if($("#modal").hidden||mode==="update")return;
+  const files=[...(e.clipboardData?.files||[])].filter(isImg);
+  if(!files.length)return;
+  e.preventDefault();addPhotos(files,pasteTarget);
+  const z=document.querySelector(`.drop[data-z="${pasteTarget}"]`);z.classList.remove("flash");void z.offsetWidth;z.classList.add("flash");
+});
 const banner=p=>safeUrl(p.bannerUrl)?`<img src="${safeUrl(p.bannerUrl)}" alt="">`:`<div class="gen">${RINGS}<img src="${LOGO}" alt=""><b>${esc(p.name)}</b><span>${esc(p.tagline)}</span></div>`;
 function richText(t){
   return esc(t||"").split(/\n{2,}/).map(b=>{
@@ -405,7 +460,7 @@ function render(){
 
 function renderHome(){
   const q=$("#q").value.trim().toLowerCase();
-  let list=P.filter(p=>(cat==="All"||p.category===cat)&&(plat==="All"||platsOf(p).includes(plat))&&(!q||(p.name+" "+p.tagline+" "+p.desc+" "+p.category+" "+platsOf(p).join(" ")+" "+(p.mc||"")).toLowerCase().includes(q)));
+  let list=P.filter(p=>(cat==="All"||catsOf(p).includes(cat))&&(plat==="All"||platsOf(p).includes(plat))&&(!q||(p.name+" "+p.tagline+" "+p.desc+" "+catsOf(p).join(" ")+" "+platsOf(p).join(" ")+" "+(p.mc||"")).toLowerCase().includes(q)));
   const key={pop:p=>-(DLC[p.id]||0),rate:p=>-avg(p.id),new:p=>-(p.updatedAt||p.createdAt||0),az:p=>p.name.toLowerCase()}[sort];
   list.sort((a,b)=>{const x=key(a),y=key(b);return x<y?-1:x>y?1:0});
   const total=Object.values(DLC).reduce((a,b)=>a+b,0),nrev=Object.values(RV).reduce((a,r)=>a+r.length,0);
@@ -417,7 +472,7 @@ function renderHome(){
   else body=list.map((p,i)=>{const a=avg(p.id),n=(RV[p.id]||[]).length;return`<a class="card" style="--i:${Math.min(i,12)}" href="#p-${esc(p.id)}"><div class="ban">${banner(p)}</div><div class="cb"><h3>${esc(p.name)}</h3><p>${esc(p.tagline)}</p>${platsOf(p).length?`<div class="tags">${tagHtml(p)}</div>`:""}<div class="meta">${stars(a)}<span>${n?a.toFixed(1)+" ("+n+")":"No reviews"}</span><span>↓ ${fmt(DLC[p.id]||0)}</span><span class="v">v${esc(p.version)}</span></div></div></a>`}).join("");
   $("#app").innerHTML=`<div class="strip"><div><h1>Echo Development</h1><p>Minecraft plugins for Paper servers. Download free, then grab a license key from our Discord.</p></div>
   <div class="stats"><div class="stat"><b data-n="${P.length}">${P.length}</b><span>Plugins</span></div><div class="stat"><b data-n="${total}">${fmt(total)}</b><span>Downloads</span></div><div class="stat"><b data-n="${nrev}">${nrev}</b><span>Reviews</span></div></div></div>
-  <div class="filters">${["All",...CATS.filter(c=>P.some(p=>p.category===c))].map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${c===cat}">${c}</button>`).join("")}
+  <div class="filters">${["All",...CATS.filter(c=>P.some(p=>catsOf(p).includes(c)))].map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${c===cat}">${c}</button>`).join("")}
   ${P.some(p=>platsOf(p).length)?`<span style="flex-basis:100%;height:0"></span><span class="flab">Platform</span>${["All",...PLATS.filter(x=>P.some(p=>platsOf(p).includes(x)))].map(x=>`<button class="chip pl" data-plat="${x}" aria-pressed="${x===plat}">${x}</button>`).join("")}`:""}
   <select id="sort" aria-label="Sort by"><option value="pop">Most downloaded</option><option value="rate">Top rated</option><option value="new">Recently updated</option><option value="az">A to Z</option></select></div>
   <div class="hl"><div class="grid">${body}</div>${loaded&&P.length?homeSide():""}</div>`;
@@ -456,7 +511,7 @@ function renderProduct(p){
   }
   const more=P.filter(x=>x.id!==p.id).sort((x,y)=>(DLC[y.id]||0)-(DLC[x.id]||0)).slice(0,3);
   const dlHref=`/api/download?id=${encodeURIComponent(p.id)}&vid=${encodeURIComponent(VID)}`;
-  $("#app").innerHTML=`<div class="crumb"><a href="#">Resources</a> / ${esc(p.category)}</div>
+  $("#app").innerHTML=`<div class="crumb"><a href="#">Resources</a> / ${catsOf(p).map(c=>`<a href="#" data-gocat="${esc(c)}">${esc(c)}</a>`).join(", ")}</div>
   <h1 class="ptitle">${esc(p.name)} <span class="ver">v${esc(p.version)}</span></h1><p class="ptag">${esc(p.tagline)}</p>
   <div class="pg"><aside class="side"><div class="box"><div class="price"><b>Download</b><span>Free</span></div>
     ${p.fileUrl||p.link?`<a class="btn pri big" data-act="dl" href="${dlHref}"${p.fileUrl?"":` target="_blank" rel="noopener"`}>Download v${esc(p.version)}</a>`:`<button class="btn big" disabled>File coming soon</button>`}
@@ -489,9 +544,10 @@ async function saveReview(p,s,t,name){
 let blobClient=null;
 async function uploadFile(file,folder){
   if(!blobClient)blobClient=await import("https://esm.sh/@vercel/blob@0.27.1/client");
-  const clean=file.name.replace(/[^\w.\-]/g,"_");
+  const clean=file.name.replace(/[^\w.\-]+/g,"-").replace(/^-+|-+$/g,"")||"file";
   const type=/\.jar$/i.test(file.name)?"application/java-archive":/\.zip$/i.test(file.name)?"application/zip":file.type||"application/octet-stream";
-  const r=await blobClient.upload(`${folder}/${Date.now()}-${clean}`,file,{access:"public",handleUploadUrl:"/api/upload",clientPayload:KEY,contentType:type});
+  // each file gets its own random folder, so the file itself keeps its real name (e.g. EchoAdvent-1.0.0.jar)
+  const r=await blobClient.upload(`${folder}/${Date.now().toString(36)}${Math.random().toString(36).slice(2,8)}/${clean}`,file,{access:"public",handleUploadUrl:"/api/upload",clientPayload:KEY,contentType:type,multipart:file.size>8*1024*1024});
   return r.url;
 }
 
@@ -500,9 +556,9 @@ function openForm(m,p){
   $("#mTitle").textContent={new:"Upload a plugin",edit:"Edit "+(p?.name||""),update:"Post an update for "+(p?.name||"")}[m];
   $("#fSave").textContent=m==="update"?"Post update":m==="edit"?"Save changes":"Publish";
   document.querySelectorAll("#form [data-m]").forEach(el=>el.hidden=!el.dataset.m.split(" ").includes(m));
-  $("#f-name").value=p?.name||"";$("#f-tag").value=p?.tagline||"";$("#f-cat").value=p?.category||CATS[0];$("#f-mc").value=p?.mc||"Paper 1.21.11";
+  $("#f-name").value=p?.name||"";$("#f-tag").value=p?.tagline||"";document.querySelectorAll("#f-cats input").forEach(c=>c.checked=p?catsOf(p).includes(c.value):false);$("#f-mc").value=p?.mc||"Paper 1.21.11";
   $("#f-ver").value=m==="update"?"":p?.version||"1.0.0";$("#f-desc").value=p?.desc||"";$("#f-notes").value="";$("#f-link").value=p?.link||"";document.querySelectorAll("#f-plats input").forEach(c=>c.checked=p?platsOf(p).includes(c.value):c.value==="Paper");$("#f-file").value="";$("#f-banner").value="";$("#f-shots").value="";
-  editShots=p?shots(p).slice():[];renderShotList();
+  mainPhoto=p&&safeUrl(p.bannerUrl)?{url:p.bannerUrl}:null;shotItems=p?shots(p).map(u=>({url:u})):[];pasteTarget="shots";renderPhotos();
   $("#fMsg").textContent="";$("#fMsg").className="msg";$("#modal").hidden=false;
 }
 $("#form").addEventListener("submit",async e=>{
@@ -513,17 +569,20 @@ $("#form").addEventListener("submit",async e=>{
   if(v("#f-link")&&!/^https:\/\//.test(v("#f-link"))){msg.textContent="Links must start with https://";msg.className="msg err";return}
   btn.disabled=true;msg.className="msg";msg.textContent="Uploading…";
   try{
-    const now=Date.now(),f=$("#f-file").files[0],b=$("#f-banner").files[0];
+    const now=Date.now(),f=$("#f-file").files[0];
+    const cats=[...document.querySelectorAll("#f-cats input:checked")].map(c=>c.value);
+    if(mode!=="update"&&!cats.length)throw new Error("pick at least one category");
     const prod=old?{...old}:{createdAt:now,updates:[]};
-    if(mode!=="update")Object.assign(prod,{name:v("#f-name"),tagline:v("#f-tag"),category:$("#f-cat").value,mc:v("#f-mc"),desc:$("#f-desc").value.trim(),platforms:[...document.querySelectorAll("#f-plats input:checked")].map(c=>c.value)});
+    if(mode!=="update")Object.assign(prod,{name:v("#f-name"),tagline:v("#f-tag"),categories:cats,category:cats[0],mc:v("#f-mc"),desc:$("#f-desc").value.trim(),platforms:[...document.querySelectorAll("#f-plats input:checked")].map(c=>c.value)});
     if(mode!=="edit")prod.version=v("#f-ver");
     prod.link=v("#f-link");
     if(f&&mode!=="edit"){msg.textContent="Uploading "+f.name+"…";prod.fileUrl=await uploadFile(f,"plugins");prod.fileName=f.name}
-    if(b&&mode!=="update"){msg.textContent="Uploading banner…";prod.bannerUrl=await uploadFile(b,"banners")}
     if(mode!=="update"){
-      const add=[...$("#f-shots").files].slice(0,Math.max(0,12-editShots.length)),up=[];
-      for(let i=0;i<add.length;i++){msg.textContent=`Uploading screenshot ${i+1} of ${add.length}…`;up.push(await uploadFile(add[i],"screenshots"))}
-      prod.screenshots=[...editShots,...up].slice(0,12);
+      if(mainPhoto?.file){msg.textContent="Uploading main photo…";mainPhoto={url:await uploadFile(mainPhoto.file,"banners")}}
+      prod.bannerUrl=mainPhoto?.url||"";
+      const todo=shotItems.filter(it=>it.file).length;let n=0;
+      for(const it of shotItems)if(it.file){msg.textContent=`Uploading photo ${++n} of ${todo}…`;it.url=await uploadFile(it.file,"screenshots");delete it.file}
+      prod.screenshots=shotItems.map(it=>it.url).filter(Boolean).slice(0,MAXSHOTS);
     }
     if(mode==="new"){prod.id=(prod.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"plugin").slice(0,40)+"-"+Math.random().toString(36).slice(2,6);prod.updatedAt=now;prod.updates=[{v:prod.version,n:"First release",at:now}]}
     if(mode==="update"){prod.updatedAt=now;prod.updates=[...(old.updates||[]),{v:prod.version,n:v("#f-notes"),at:now}]}
@@ -549,6 +608,8 @@ $("#loginF").addEventListener("submit",async e=>{
 });
 
 $("#app").addEventListener("click",async e=>{
+  const gc=e.target.closest("[data-gocat]");
+  if(gc){e.preventDefault();cat=gc.dataset.gocat;location.hash="";render();return}
   const ch=e.target.closest("[data-chart]");
   if(ch){chart=ch.dataset.chart;const old=document.querySelector(".seg i");const k=["dl","rate","new"].indexOf(chart);if(old)old.style.transform=`translateX(${k*100}%)`;setTimeout(render,old?180:0);return}
   const t=e.target.closest("[data-cat],[data-plat],[data-tab],[data-act]");if(!t)return;

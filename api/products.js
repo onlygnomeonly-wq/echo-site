@@ -25,6 +25,7 @@ export default async function handler(req, res) {
       id,
       name: str(x.name, 40) || "Untitled",
       tagline: str(x.tagline, 110),
+      categories: Array.isArray(x.categories) ? x.categories.filter((v) => typeof v === "string").slice(0, 10).map((v) => v.slice(0, 30)) : [],
       category: str(x.category, 30),
       mc: str(x.mc, 40),
       version: str(x.version, 20) || "1.0.0",
