@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Echo Development</title>
+<meta name="description" content="Minecraft plugins by Echo Development. Free downloads, reviews and updates.">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjMDcwYjE0Ii8+PHBvbHlnb24gcG9pbnRzPSIzNCwyNCA1MSwzMy42IDM0LDQzLjIgMTcsMzMuNiIgZmlsbD0iI2E5ZDJmZiIvPjxwb2x5Z29uIHBvaW50cz0iMTcsMzMuNiAzNCw0My4yIDM0LDY4IDE3LDU4LjQiIGZpbGw9IiMzZDhiZmYiLz48cG9seWdvbiBwb2ludHM9IjM0LDQzLjIgNTEsMzMuNiA1MSw1OC40IDM0LDY4IiBmaWxsPSIjMWY1ZmQ2Ii8+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMSAuNTY0NyAwIDEgMCAwKSIgZmlsbD0iIzBiMWQ0NSI+PHJlY3QgeD0iMjEiIHk9IjI5IiB3aWR0aD0iMy40IiBoZWlnaHQ9IjE2Ii8+PHJlY3QgeD0iMjEiIHk9IjI5IiB3aWR0aD0iOS41IiBoZWlnaHQ9IjMuMiIvPjxyZWN0IHg9IjIxIiB5PSIzNS40IiB3aWR0aD0iOCIgaGVpZ2h0PSIzLjIiLz48cmVjdCB4PSIyMSIgeT0iNDEuOCIgd2lkdGg9IjkuNSIgaGVpZ2h0PSIzLjIiLz48L2c+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjQuMiI+PHBhdGggZD0iTTYxLjkgNDAuMkE5IDkgMCAwIDEgNjEuOSA1MS44IiBzdHJva2U9IiMzZDhiZmYiLz48cGF0aCBkPSJNNjcuMyAzNS43QTE2IDE2IDAgMCAxIDY3LjMgNTYuMyIgc3Ryb2tlPSIjMmE2ZmQ2Ii8+PHBhdGggZD0iTTcyLjYgMzEuMkEyMyAyMyAwIDAgMSA3Mi42IDYwLjgiIHN0cm9rZT0iIzFkNGY5ZSIvPjwvZz48L3N2Zz4K">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a resource marketplace for Minecraft server owners
+   IDEA a plugin store page (resource listing + product page with tabs and a download box)
+   PICTURE generated resource banners: Echo cube, product name in spaced mono, signal rings
+   COLOUR night slate #0d131c, panels #131c29, Echo blue #3d8bff, ice #8cc2ff, star gold
+   TYPE JetBrains Mono for banner titles + Noto Sans
+   LAYOUT laptop: header, stat strip, filter row, 3-col cards; product: title, tabs left, download box right. phone: one column, download box before tabs */
+:root{color-scheme:dark;--bg:#0d131c;--bg2:#131c29;--bg3:#1a2535;--line:#26354b;--ink:#e8eef7;--mute:#98a8bd;--blue:#3d8bff;--ice:#8cc2ff;--star:#ffc23d;--red:#ff5d5d;--ok:#4ad295}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+a{color:var(--ice);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{background:rgba(10,15,23,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#0a0f17;z-index:6}
+.hd{display:flex;align-items:center;gap:14px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:700;font-size:17px;white-space:nowrap}
+.brand:hover{text-decoration:none}
+.brand svg{width:40px;height:40px}
+.search{flex:1;max-width:460px;margin-left:auto;position:relative}
+.search input{width:100%;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:16px "Noto Sans",sans-serif;padding:0 12px 0 36px}
+.search input:focus{outline:2px solid var(--blue);border-color:transparent}
+.search svg{position:absolute;left:11px;top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg3);color:var(--ink);font:600 14px "Noto Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--blue);text-decoration:none}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pri:hover{background:#5a9cff}
+.btn.big{height:48px;width:100%;font-size:15px}
+.btn.danger{color:var(--red)}
+.btn:disabled{opacity:.55;cursor:default}
+.strip{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px;padding-block:28px 18px}
+.strip h1{font-size:clamp(26px,3.4vw,36px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
+.strip p{margin:0;color:var(--mute);max-width:60ch}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-width:116px}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:13px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:18px}
+.chip{height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--line);background:transparent;color:var(--mute);font:500 14px "Noto Sans",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip.pl{border-radius:6px;height:30px;font-size:13px}
+.flab{color:var(--mute);font-size:13px;margin-right:2px}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:12px;padding:1px 8px;border-radius:5px;background:rgba(61,139,255,.14);color:var(--ice);white-space:nowrap}
+.vb{font-size:12px;font-weight:600;color:var(--ok);background:rgba(74,210,149,.12);border-radius:5px;padding:1px 7px;white-space:nowrap}
+.plats{display:flex;flex-wrap:wrap;gap:6px 14px;padding:6px 0;color:var(--ink);font-size:14px}
+[hidden]{display:none!important}
+.f .plats label{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:14px}
+.plats input{width:18px;height:18px;accent-color:var(--blue)}
+.filters select{margin-left:auto;height:34px;border-radius:8px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);font:14px "Noto Sans",sans-serif;padding:0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;padding-bottom:48px}
+.card{display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden;color:var(--ink);transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--blue);text-decoration:none;transform:translateY(-2px)}
+.ban{aspect-ratio:16/8;position:relative;overflow:hidden;background:#070b12}
+.ban>img{width:100%;height:100%;object-fit:cover;display:block}
+.gen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:12px;background:radial-gradient(circle at 50% 40%,rgba(61,139,255,.28),transparent 60%),linear-gradient(160deg,#101a2b,#070b12);overflow:hidden}
+.gen::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(140,194,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(140,194,255,.06) 1px,transparent 1px);background-size:22px 22px}
+.gen svg.rings{position:absolute;left:50%;top:40%;width:150%;transform:translate(-50%,-50%);opacity:.5}
+.gen img{width:52px;position:relative}
+.gen b{position:relative;font:700 clamp(18px,3cqw,30px) "JetBrains Mono",monospace;letter-spacing:.18em;color:#f2f6ff;text-transform:uppercase;overflow-wrap:anywhere;line-height:1.15}
+.gen span{position:relative;font:500 12px "JetBrains Mono",monospace;color:var(--ice);max-width:90%}
+.ban{container-type:inline-size}
+.cb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cb h3{margin:0;font-size:17px}
+.cb p{margin:0;color:var(--mute);font-size:14px;flex:1}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:var(--mute)}
+.meta .v{margin-left:auto;background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:1px 8px;color:var(--ice);white-space:nowrap}
+.st{font-size:15px;letter-spacing:1px;background:linear-gradient(90deg,var(--star) var(--v),#3a4658 var(--v));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.empty{background:var(--bg2);border:1px dashed var(--line);border-radius:12px;padding:44px 20px;text-align:center;color:var(--mute);grid-column:1/-1}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.empty .btn{margin-top:14px}
+.crumb{padding-top:22px;color:var(--mute);font-size:14px}
+.ptitle{margin:8px 0 2px;font-size:clamp(22px,3vw,30px);line-height:1.2;letter-spacing:-.01em;font-weight:600}
+.ptitle .ver{color:var(--mute);font-weight:500;font-size:.8em}
+.ptag{margin:0 0 18px;color:var(--mute)}
+.pg{display:grid;gap:20px;grid-template-areas:"side" "main";padding-bottom:56px}
+@media(min-width:900px){.pg{grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"main side";align-items:start}}
+.pm{grid-area:main;background:var(--bg2);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:10px;overflow:hidden}
+.side{grid-area:side;display:flex;flex-direction:column;gap:16px}
+@media(min-width:900px){.side{position:sticky;top:84px}}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--ink);font:500 14px "Noto Sans",sans-serif;padding:13px 16px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue)}
+.tb{padding:20px}
+.tb .ban{border-radius:8px;aspect-ratio:16/7}
+.desc{max-width:72ch;margin-top:18px}
+.desc h3{font-size:19px;margin:22px 0 6px}
+.desc p{margin:0 0 12px}
+.desc ul{margin:0 0 12px;padding-left:20px}
+.adminrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:16px}
+.box h4{margin:0 0 10px;color:var(--ice);font-size:15px}
+.price{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.price b{font-size:18px}
+.price span{color:var(--ok);font-weight:700}
+.rows{margin:14px 0 0;display:grid;grid-template-columns:auto 1fr;gap:7px 12px;font-size:14px}
+.rows dt{color:var(--mute)}
+.rows dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.inc{border:1px solid var(--blue);border-radius:8px;padding:10px 12px;font-size:14px;margin-top:12px}
+.inc div::before{content:"✓ ";color:var(--ice)}
+.msg{font-size:13px;color:var(--mute);margin-top:8px;min-height:1em}
+.msg.err{color:var(--red)}
+.mini{display:flex;gap:10px;align-items:center;color:var(--ink);padding:8px 0;border-top:1px solid var(--line)}
+.mini:first-of-type{border-top:0}
+.mini .ban{width:96px;flex:none;border-radius:6px;aspect-ratio:16/9}
+.mini .gen img{width:20px}
+.mini .gen b{font-size:9px;letter-spacing:.1em}
+.mini .gen span,.mini .gen svg{display:none}
+.mini small{display:block;color:var(--mute)}
+.rsum{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;margin-bottom:20px}
+.rsum .big{font-size:44px;font-weight:700;line-height:1}
+.dist{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.dist div{display:grid;grid-template-columns:2.2em 1fr 2.5em;gap:8px;align-items:center}
+.dist i{height:8px;border-radius:4px;background:var(--bg3);overflow:hidden;display:block}
+.dist i s{display:block;height:100%;background:var(--star)}
+.dist em{font-style:normal;text-align:right}
+.rform{background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:20px}
+.pick{display:flex;gap:2px;margin-bottom:8px}
+.pick button{background:none;border:0;font-size:28px;line-height:1;cursor:pointer;color:#3a4658;padding:4px;min-width:40px;min-height:40px}
+.pick button.on{color:var(--star)}
+textarea,.f input,.f select{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;font:16px "Noto Sans",sans-serif;padding:10px}
+textarea{min-height:90px;resize:vertical}
+.rv{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.av{width:40px;height:40px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-weight:700}
+.rv header{all:unset;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.rv p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.rv small{color:var(--mute)}
+.up{padding:14px 0;border-top:1px solid var(--line)}
+.up:first-child{border-top:0;padding-top:0}
+.up b{color:var(--ice)}
+.up p{margin:4px 0 0;white-space:pre-wrap}
+.modal{position:fixed;inset:0;background:rgba(3,6,12,.75);z-index:20;display:grid;place-items:center;padding:16px;overflow-y:auto}
+.mbox{background:var(--bg2);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:12px;width:min(640px,100%);padding:22px}
+.mbox h2{margin:0 0 14px;font-size:20px}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.f label{display:grid;gap:5px;font-size:13px;color:var(--mute);font-weight:500}
+.f .w{grid-column:1/-1}
+.f input[type=file]{padding:8px;font-size:14px}
+.f .hint{font-weight:400;font-size:12px}
+.mact{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding-block:20px}
+@media(max-width:640px){.brand span{display:none}.hd{gap:10px}.f{grid-template-columns:1fr}.filters select{margin-left:0}#dcBtn{display:none}}
+.hl{display:grid;gap:20px;padding-bottom:48px}
+.hl>.grid{padding-bottom:0}
+.hside{display:flex;flex-direction:column;gap:16px}
+@media(min-width:900px){.hl{grid-template-columns:minmax(0,1fr) 300px;align-items:start}.hside{position:sticky;top:84px}}
+.charts{background:linear-gradient(180deg,#152238,var(--bg2) 140px);border:1px solid var(--line);border-radius:14px;padding:16px;overflow:hidden}
+.chd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.chd h4{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}
+.chd h4 svg{flex:none}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:3px;margin-bottom:14px;position:relative}
+.seg button{position:relative;z-index:1;background:none;border:0;color:var(--mute);font:600 13px "Noto Sans",sans-serif;height:32px;border-radius:6px;cursor:pointer;transition:color .2s}
+.seg button[aria-pressed=true]{color:#fff}
+.seg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:6px;background:var(--blue);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.top1{display:block;position:relative;border-radius:10px;overflow:hidden;color:#fff;margin-bottom:6px}
+.top1:hover{text-decoration:none}
+.top1 .ban{aspect-ratio:16/9}
+.top1 .gen span{display:none}
+.top1 .gen b{display:none}
+.top1 .gen{justify-content:flex-start;padding-top:9%}
+.top1 .gen img{width:58px}
+.top1 .ov{position:absolute;left:0;right:0;bottom:0;padding:28px 12px 10px;background:linear-gradient(transparent,rgba(4,8,16,.92));display:flex;align-items:end;justify-content:space-between;gap:8px}
+.top1 .ov b{font-size:16px;display:block}
+.top1 .ov small{color:var(--ice);font-size:13px}
+.crown{position:absolute;top:10px;left:10px;background:var(--blue);color:#fff;font:700 12px "JetBrains Mono",monospace;padding:3px 8px;border-radius:6px;box-shadow:0 0 0 3px rgba(61,139,255,.25)}
+.top1 .big{font:700 22px "JetBrains Mono",monospace;white-space:nowrap}
+.lb{display:grid;grid-template-columns:26px 36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 6px;border-radius:8px;color:var(--ink);transition:background .15s}
+.lb:hover{text-decoration:none;background:var(--bg3)}
+.rk{font:700 15px "JetBrains Mono",monospace;color:var(--mute);text-align:center}
+.ic{width:36px;height:36px;border-radius:9px;overflow:hidden;background:#070b14}
+.ic img{width:100%;height:100%;object-fit:cover;display:block}
+.lb b.n{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.bar{height:4px;border-radius:2px;background:var(--bg3);margin-top:5px;overflow:hidden}
+.bar s{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--ice));transform-origin:left;animation:grow .8s cubic-bezier(.2,.7,.2,1) both}
+.lb .val{font:600 13px "JetBrains Mono",monospace;color:var(--ice);white-space:nowrap;text-align:right}
+.lb .val small{display:block;font:400 11px "Noto Sans",sans-serif;color:var(--mute)}
+.none{color:var(--mute);font-size:14px;margin:0;padding:18px 6px;text-align:center}
+.chl{animation:fade .3s ease-out both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.anim .hside .charts{animation:up .55s .2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes wave{0%,100%{opacity:.25}35%{opacity:1}}
+@keyframes ripple{from{transform:scale(.3);opacity:.9}to{transform:scale(1.2);opacity:0}}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes shine{from{transform:translateX(-150%) skewX(-20deg)}to{transform:translateX(300%) skewX(-20deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+.anim .strip>*,.anim .filters{animation:up .5s cubic-bezier(.2,.7,.2,1) both}
+.anim .stats{animation-delay:.08s}
+.anim .filters{animation-delay:.12s}
+.anim .card{animation:up .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(.15s + var(--i,0)*60ms)}
+.anim .crumb,.anim .ptitle,.anim .ptag{animation:up .45s cubic-bezier(.2,.7,.2,1) both}
+.anim .pm{animation:up .55s .05s cubic-bezier(.2,.7,.2,1) both}
+.anim .side .box{animation:up .55s .12s cubic-bezier(.2,.7,.2,1) both}
+.anim .side .box+.box{animation-delay:.2s}
+.tanim .tb{animation:fade .3s ease-out both}
+.rp{transform-box:fill-box;transform-origin:center;opacity:0}
+.card:hover .rp,.tb .rp{animation:ripple 2.7s ease-out infinite}
+.rp.r2{animation-delay:.9s!important}
+.rp.r3{animation-delay:1.8s!important}
+.card{transition:border-color .2s,transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
+.card:hover{box-shadow:0 14px 34px -16px rgba(61,139,255,.55)}
+.ban>img,.gen>img{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.card:hover .ban>img{transform:scale(1.05)}
+.card:hover .gen>img{transform:translateY(-3px) scale(1.06)}
+.btn{transition:background .15s,border-color .15s,transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.pri.big{position:relative;overflow:hidden}
+.btn.pri.big::after{content:"";position:absolute;top:0;bottom:0;left:0;width:35%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transform:translateX(-150%) skewX(-20deg);pointer-events:none}
+.btn.pri.big:hover::after{animation:shine .9s ease-out}
+.chip{transition:background .15s,color .15s,border-color .15s}
+.chip:hover{border-color:var(--blue);color:var(--ink)}
+.tabs button{transition:color .15s,border-color .2s}
+.tabs button:hover{color:var(--ice)}
+.pick button{transition:transform .12s,color .12s}
+.pick button:hover{transform:scale(1.2)}
+.mbox{animation:pop .25s cubic-bezier(.2,.7,.2,1)}
+.modal{animation:fade .2s ease-out}
+.brand svg{flex:none}
+.brand .cube{animation:bob 3s ease-in-out infinite}
+.brand .w{animation:wave 2.2s ease-in-out infinite}
+.brand .w2{animation-delay:.25s}
+.brand .w3{animation-delay:.5s}
+.strip{position:relative}
+.strip::before{content:"";position:absolute;top:-60px;right:-6vw;width:min(620px,90vw);height:320px;background:radial-gradient(closest-side,rgba(61,139,255,.16),transparent);pointer-events:none;z-index:-1}
+.mini{transition:opacity .15s}
+.mini:hover{opacity:.85;text-decoration:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.linkbtn{background:none;border:0;color:var(--ice);font:inherit;cursor:pointer;padding:0}
+.linkbtn:hover{text-decoration:underline}
+.rform input{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;font:16px "Noto Sans",sans-serif;padding:10px;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<header><div class="wrap hd">
+  <a class="brand" href="#"><svg viewBox="0 0 100 100" role="img" aria-label="Echo Development logo"><rect width="100" height="100" rx="22" fill="#070b14"/><g class="cube"><polygon points="34,24 51,33.6 34,43.2 17,33.6" fill="#a9d2ff"/><polygon points="17,33.6 34,43.2 34,68 17,58.4" fill="#3d8bff"/><polygon points="34,43.2 51,33.6 51,58.4 34,68" fill="#1f5fd6"/><g transform="matrix(1 .5647 0 1 0 0)" fill="#0b1d45"><rect x="21" y="29" width="3.4" height="16"/><rect x="21" y="29" width="9.5" height="3.2"/><rect x="21" y="35.4" width="8" height="3.2"/><rect x="21" y="41.8" width="9.5" height="3.2"/></g></g><g fill="none" stroke-linecap="round" stroke-width="4.2"><path class="w w1" d="M61.9 40.2A9 9 0 0 1 61.9 51.8" stroke="#3d8bff"/><path class="w w2" d="M67.3 35.7A16 16 0 0 1 67.3 56.3" stroke="#2a6fd6"/><path class="w w3" d="M72.6 31.2A23 23 0 0 1 72.6 60.8" stroke="#1d4f9e"/></g></svg><span>Echo Development</span></a>
+  <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#98a8bd" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search plugins" autocomplete="off"></div>
+  <a class="btn" id="dcBtn" href="https://discord.gg/KeXauHMC3m" target="_blank" rel="noopener">Discord</a>
+  <button class="btn pri" id="upBtn" hidden>+ Upload</button>
+</div></header>
+
+<div id="app" class="wrap"><div class="strip"><div><h1>Echo Development</h1><p>Loading plugins…</p></div></div></div>
+
+<footer><div class="wrap">Echo Development · Minecraft plugins for Paper servers · License keys are handed out in our <a href="https://discord.gg/KeXauHMC3m" target="_blank" rel="noopener">Discord</a> · <button class="linkbtn" id="adminLink">Admin</button></div></footer>
+
+<div class="modal" id="modal" hidden><form class="mbox" id="form">
+  <h2 id="mTitle">Upload a plugin</h2>
+  <div class="f">
+    <label class="w" data-m="new edit">Name<input id="f-name" maxlength="40" placeholder="EchoRTP"></label>
+    <label class="w" data-m="new edit">Short tagline<input id="f-tag" maxlength="110" placeholder="Random teleport with a /rtp menu and 1v1 queue"></label>
+    <label data-m="new edit">Category<select id="f-cat"></select></label>
+    <label data-m="new edit">Minecraft versions<input id="f-mc" placeholder="Paper 1.21.11"></label>
+    <div class="w" data-m="new edit" style="font-size:13px;color:var(--mute);font-weight:500">Works on<div class="plats" id="f-plats"></div></div>
+    <label data-m="new update">Version<input id="f-ver" placeholder="1.0.0"></label>
+    <label class="w" data-m="new edit">Description <span class="hint">Blank line = new paragraph, "# " = heading, "- " = bullet</span><textarea id="f-desc" rows="7"></textarea></label>
+    <label class="w" data-m="update">What changed<textarea id="f-notes" rows="4" placeholder="- Fixed the /rtpq queue&#10;- New config option"></textarea></label>
+    <label data-m="new update">Plugin file (.jar or .zip) <span class="hint">Up to 100 MB</span><input id="f-file" type="file" accept=".jar,.zip"></label>
+    <label data-m="new edit">Banner image <span class="hint">Optional, wide image</span><input id="f-banner" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+    <label class="w" data-m="new edit update">Or a download link <span class="hint">Used if there is no uploaded file</span><input id="f-link" type="url" placeholder="https://"></label>
+  </div>
+  <div class="msg" id="fMsg"></div>
+  <div class="mact"><button type="button" class="btn" id="fCancel">Cancel</button><button class="btn pri" id="fSave">Publish</button></div>
+</form></div>
+
+<div class="modal" id="loginM" hidden><form class="mbox" id="loginF" style="width:min(400px,100%)">
+  <h2>Admin login</h2>
+  <div class="f"><label class="w">Password<input id="l-pass" type="password" autocomplete="current-password"></label></div>
+  <div class="msg" id="lMsg"></div>
+  <div class="mact"><button type="button" class="btn" id="lCancel">Cancel</button><button class="btn pri">Log in</button></div>
+</form></div>
+
+<script>
+{
+const LOGO="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjMDcwYjE0Ii8+PHBvbHlnb24gcG9pbnRzPSIzNCwyNCA1MSwzMy42IDM0LDQzLjIgMTcsMzMuNiIgZmlsbD0iI2E5ZDJmZiIvPjxwb2x5Z29uIHBvaW50cz0iMTcsMzMuNiAzNCw0My4yIDM0LDY4IDE3LDU4LjQiIGZpbGw9IiMzZDhiZmYiLz48cG9seWdvbiBwb2ludHM9IjM0LDQzLjIgNTEsMzMuNiA1MSw1OC40IDM0LDY4IiBmaWxsPSIjMWY1ZmQ2Ii8+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMSAuNTY0NyAwIDEgMCAwKSIgZmlsbD0iIzBiMWQ0NSI+PHJlY3QgeD0iMjEiIHk9IjI5IiB3aWR0aD0iMy40IiBoZWlnaHQ9IjE2Ii8+PHJlY3QgeD0iMjEiIHk9IjI5IiB3aWR0aD0iOS41IiBoZWlnaHQ9IjMuMiIvPjxyZWN0IHg9IjIxIiB5PSIzNS40IiB3aWR0aD0iOCIgaGVpZ2h0PSIzLjIiLz48cmVjdCB4PSIyMSIgeT0iNDEuOCIgd2lkdGg9IjkuNSIgaGVpZ2h0PSIzLjIiLz48L2c+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjQuMiI+PHBhdGggZD0iTTYxLjkgNDAuMkE5IDkgMCAwIDEgNjEuOSA1MS44IiBzdHJva2U9IiMzZDhiZmYiLz48cGF0aCBkPSJNNjcuMyAzNS43QTE2IDE2IDAgMCAxIDY3LjMgNTYuMyIgc3Ryb2tlPSIjMmE2ZmQ2Ii8+PHBhdGggZD0iTTcyLjYgMzEuMkEyMyAyMyAwIDAgMSA3Mi42IDYwLjgiIHN0cm9rZT0iIzFkNGY5ZSIvPjwvZz48L3N2Zz4K";
+const DISCORD="https://discord.gg/KeXauHMC3m";
+const CATS=["Gameplay","Economy","Utility","Staff","Events","Cosmetic"];
+const PLATS=["Paper","Spigot","Purpur","Folia","Fabric","Velocity"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https:\/\//.test(u||"")?esc(u):"";
+const fmt=n=>n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,"")+"M":n>=1e4?(n/1e3).toFixed(1).replace(/\.0$/,"")+"k":n.toLocaleString();
+const day=t=>t?new Date(t).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"–";
+const RINGS=`<svg class="rings" viewBox="0 0 400 400" fill="none" stroke="#3d8bff">${[60,100,140,180].map((r,i)=>`<circle cx="200" cy="200" r="${r}" stroke-opacity="${.5-i*.1}" stroke-width="1.5"/>`).join("")}${[1,2,3].map(i=>`<circle class="rp r${i}" cx="200" cy="200" r="190" stroke="#8cc2ff" stroke-width="2"/>`).join("")}</svg>`;
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let pageKey="",tabKey="";
+function countUp(){if(RM)return;document.querySelectorAll(".stat b[data-n]").forEach(el=>{const n=+el.dataset.n,t0=performance.now();const step=t=>{if(!el.isConnected)return;const k=Math.min(1,(t-t0)/900);el.textContent=fmt(Math.round(n*(1-(1-k)**3)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+$("#f-cat").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
+$("#f-plats").innerHTML=PLATS.map(x=>`<label><input type="checkbox" value="${x}">${x}</label>`).join("");
+const platsOf=p=>Array.isArray(p.platforms)?p.platforms.filter(x=>typeof x==="string"):[];
+const tagHtml=p=>platsOf(p).map(x=>`<span class="tag">${esc(x)}</span>`).join("");
+const ls={get:k=>{try{return localStorage.getItem(k)||""}catch(e){return""}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
+
+// each visitor gets a random id so the site knows who downloaded (for "Verified download") and which review is theirs
+let VID=ls.get("echoVid");
+if(!VID){VID=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));ls.set("echoVid",VID)}
+let KEY=ls.get("echoAdmin"),admin=false,loaded=false,failed=false;
+let P=[],DLC={},RV={},plat="All",cat="All",sort="pop",tab="overview",curPid=null,armDel=false,mode="new",editId=null;
+
+const avg=pid=>{const r=RV[pid]||[];return r.length?r.reduce((a,x)=>a+x.s,0)/r.length:0};
+const stars=(a,sz)=>`<span class="st" style="--v:${(a/5*100).toFixed(0)}%;${sz?"font-size:"+sz:""}" aria-label="${a.toFixed(1)} out of 5">★★★★★</span>`;
+const banner=p=>safeUrl(p.bannerUrl)?`<img src="${safeUrl(p.bannerUrl)}" alt="">`:`<div class="gen">${RINGS}<img src="${LOGO}" alt=""><b>${esc(p.name)}</b><span>${esc(p.tagline)}</span></div>`;
+function richText(t){
+  return esc(t||"").split(/\n{2,}/).map(b=>{
+    const L=b.split("\n");
+    if(L.every(l=>/^\s*[-*] /.test(l)))return"<ul>"+L.map(l=>"<li>"+l.replace(/^\s*[-*] /,"")+"</li>").join("")+"</ul>";
+    if(/^# /.test(b))return"<h3>"+b.slice(2)+"</h3>";
+    return"<p>"+L.join("<br>")+"</p>";
+  }).join("");
+}
+
+async function api(path,body){
+  const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json","x-admin-key":KEY},body:JSON.stringify(body)}:{cache:"no-store"});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||("Error "+r.status));
+  return j;
+}
+async function load(){
+  try{const d=await api("/api/data?vid="+encodeURIComponent(VID));P=d.products||[];DLC=d.downloads||{};RV=d.reviews||{};failed=false}
+  catch(e){if(!P.length)failed=true}
+  loaded=true;
+  const typing=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#rForm");
+  if(!typing)render();
+}
+
+function render(){
+  const m=location.hash.match(/^#p-([a-z0-9-]+)$/);
+  const p=m&&P.find(x=>x.id===m[1]);
+  if(p){if(curPid!==p.id){curPid=p.id;tab="overview";armDel=false;scrollTo(0,0)}renderProduct(p)}
+  else{curPid=null;renderHome()}
+  const pk=curPid?"p:"+curPid:"home:"+loaded+":"+cat+":"+plat+":"+sort,tk=pk+":"+tab,a=$("#app");
+  if(pk!==pageKey||tk!==tabKey){const cls=pk!==pageKey?"anim":"tanim";a.classList.remove("anim","tanim");void a.offsetWidth;a.classList.add(cls);if(!curPid&&pk!==pageKey&&loaded&&!pageKey.startsWith("home:true"))countUp();pageKey=pk;tabKey=tk}
+}
+
+function renderHome(){
+  const q=$("#q").value.trim().toLowerCase();
+  let list=P.filter(p=>(cat==="All"||p.category===cat)&&(plat==="All"||platsOf(p).includes(plat))&&(!q||(p.name+" "+p.tagline+" "+p.desc+" "+p.category+" "+platsOf(p).join(" ")+" "+(p.mc||"")).toLowerCase().includes(q)));
+  const key={pop:p=>-(DLC[p.id]||0),rate:p=>-avg(p.id),new:p=>-(p.updatedAt||p.createdAt||0),az:p=>p.name.toLowerCase()}[sort];
+  list.sort((a,b)=>{const x=key(a),y=key(b);return x<y?-1:x>y?1:0});
+  const total=Object.values(DLC).reduce((a,b)=>a+b,0),nrev=Object.values(RV).reduce((a,r)=>a+r.length,0);
+  let body;
+  if(failed)body=`<div class="empty"><b>Couldn't load the plugins</b>Refresh the page to try again.</div>`;
+  else if(!loaded)body=`<div class="empty"><b>Loading plugins…</b></div>`;
+  else if(!P.length)body=`<div class="empty"><b>No plugins uploaded yet</b>${admin?"Upload your first plugin and it shows up here for everyone.<br><button class='btn pri' data-act='new'>+ Upload a plugin</button>":"Check back soon, or join the Discord for updates."}</div>`;
+  else if(!list.length)body=`<div class="empty"><b>Nothing matches "${esc(q)}"</b>Try another word or category.</div>`;
+  else body=list.map((p,i)=>{const a=avg(p.id),n=(RV[p.id]||[]).length;return`<a class="card" style="--i:${Math.min(i,12)}" href="#p-${esc(p.id)}"><div class="ban">${banner(p)}</div><div class="cb"><h3>${esc(p.name)}</h3><p>${esc(p.tagline)}</p>${platsOf(p).length?`<div class="tags">${tagHtml(p)}</div>`:""}<div class="meta">${stars(a)}<span>${n?a.toFixed(1)+" ("+n+")":"No reviews"}</span><span>↓ ${fmt(DLC[p.id]||0)}</span><span class="v">v${esc(p.version)}</span></div></div></a>`}).join("");
+  $("#app").innerHTML=`<div class="strip"><div><h1>Echo Development</h1><p>Minecraft plugins for Paper servers. Download free, then grab a license key from our Discord.</p></div>
+  <div class="stats"><div class="stat"><b data-n="${P.length}">${P.length}</b><span>Plugins</span></div><div class="stat"><b data-n="${total}">${fmt(total)}</b><span>Downloads</span></div><div class="stat"><b data-n="${nrev}">${nrev}</b><span>Reviews</span></div></div></div>
+  <div class="filters">${["All",...CATS.filter(c=>P.some(p=>p.category===c))].map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${c===cat}">${c}</button>`).join("")}
+  ${P.some(p=>platsOf(p).length)?`<span style="flex-basis:100%;height:0"></span><span class="flab">Platform</span>${["All",...PLATS.filter(x=>P.some(p=>platsOf(p).includes(x)))].map(x=>`<button class="chip pl" data-plat="${x}" aria-pressed="${x===plat}">${x}</button>`).join("")}`:""}
+  <select id="sort" aria-label="Sort by"><option value="pop">Most downloaded</option><option value="rate">Top rated</option><option value="new">Recently updated</option><option value="az">A to Z</option></select></div>
+  <div class="hl"><div class="grid">${body}</div>${loaded&&P.length?homeSide():""}</div>`;
+  $("#sort").value=sort;
+}
+
+let chart="dl";
+function homeSide(){
+  const C={
+    dl:{list:P.slice().sort((a,b)=>(DLC[b.id]||0)-(DLC[a.id]||0)),val:p=>DLC[p.id]||0,show:p=>fmt(DLC[p.id]||0),unit:"downloads",empty:""},
+    rate:{list:P.filter(p=>(RV[p.id]||[]).length).sort((a,b)=>avg(b.id)-avg(a.id)||RV[b.id].length-RV[a.id].length),val:p=>avg(p.id),max:5,show:p=>"★ "+avg(p.id).toFixed(1),unit:p=>`${RV[p.id].length} review${RV[p.id].length===1?"":"s"}`,empty:"No reviews yet. Be the first to rate a plugin."},
+    new:{list:P.slice().sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0)),val:null,show:p=>"v"+esc(p.version),unit:p=>day(p.updatedAt||p.createdAt),empty:""}
+  }[chart];
+  const L=C.list.slice(0,6),mx=C.max||Math.max(1,...L.map(C.val||(()=>0))),u=p=>typeof C.unit==="function"?C.unit(p):C.unit;
+  const icon=p=>`<div class="ic"><img src="${safeUrl(p.bannerUrl)||LOGO}" alt=""></div>`;
+  const t=L[0];
+  const body=!L.length?`<p class="none">${C.empty}</p>`:`<a class="top1" href="#p-${esc(t.id)}"><div class="ban">${banner(t)}</div><span class="crown">#1</span><div class="ov"><div><b>${esc(t.name)}</b><small>${u(t)}</small></div><span class="big">${C.show(t)}</span></div></a>`+
+    L.slice(1).map((p,i)=>`<a class="lb" href="#p-${esc(p.id)}"><span class="rk">${i+2}</span>${icon(p)}<div><b class="n">${esc(p.name)}</b>${C.val?`<div class="bar"><s style="width:${Math.max(4,C.val(p)/mx*100).toFixed(1)}%;animation-delay:${.1+i*.07}s"></s></div>`:`<small style="color:var(--mute);font-size:12px">${u(p)}</small>`}</div><span class="val">${C.show(p)}${C.val?`<small>${u(p)}</small>`:""}</span></a>`).join("");
+  const k=["dl","rate","new"].indexOf(chart);
+  return`<aside class="hside"><div class="charts"><div class="chd"><h4><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8cc2ff" stroke-width="2.4" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Top charts</h4></div>
+  <div class="seg"><i style="transform:translateX(${k*100}%)"></i>${[["dl","Downloads"],["rate","Rating"],["new","New"]].map(([id,l])=>`<button data-chart="${id}" aria-pressed="${chart===id}">${l}</button>`).join("")}</div>
+  <div class="chl">${body}</div></div></aside>`;
+}
+
+function renderProduct(p){
+  const R=RV[p.id]||[],a=avg(p.id),ups=(p.updates||[]).slice().reverse(),mine=R.find(r=>r.mine);
+  let tb="";
+  if(tab==="overview")tb=`<div class="ban">${banner(p)}</div><div class="desc">${richText(p.desc)||"<p>No description yet.</p>"}</div>
+    ${admin?`<div class="adminrow"><button class="btn" data-act="edit">Edit details</button><button class="btn" data-act="update">Post update / new file</button><button class="btn danger" data-act="del">${armDel?"Click again to delete":"Delete"}</button></div>`:""}`;
+  else if(tab==="updates")tb=ups.length?ups.map(u=>`<div class="up"><b>v${esc(u.v)}</b> <small style="color:var(--mute)">${day(u.at)}</small><p>${esc(u.n||"")}</p></div>`).join(""):`<p style="color:var(--mute)">No updates posted yet.</p>`;
+  else{
+    const dist=[5,4,3,2,1].map(s=>{const c=R.filter(r=>r.s===s).length;return`<div><span>${s} ★</span><i><s style="width:${R.length?c/R.length*100:0}%"></s></i><em>${c}</em></div>`}).join("");
+    const form=`<form class="rform" id="rForm"><b>${mine?"Edit your review":"Leave a review"}</b><div class="pick" id="pick">${[1,2,3,4,5].map(s=>`<button type="button" data-s="${s}" aria-label="${s} stars">★</button>`).join("")}</div><input id="rName" maxlength="32" placeholder="Your name or Minecraft username" value="${esc(mine?.name||ls.get("echoName"))}"><textarea id="rText" maxlength="1500" placeholder="What do you think of ${esc(p.name)}?">${esc(mine?.t||"")}</textarea><div class="mact" style="margin-top:8px">${mine?`<button type="button" class="btn danger" id="rDel">Remove</button>`:""}<button class="btn pri">${mine?"Update review":"Post review"}</button></div><div class="msg" id="rMsg"></div></form>`;
+    tb=`<div class="rsum"><div><div class="big">${R.length?a.toFixed(1):"–"}</div>${stars(a)}<div style="color:var(--mute);font-size:13px">${R.length} review${R.length===1?"":"s"}</div></div><div class="dist">${dist}</div></div>${form}
+    ${R.slice().sort((x,y)=>y.at-x.at).map(r=>`<div class="rv"><div class="av">${esc((r.name||"?").charAt(0).toUpperCase())}</div><div><header><b>${esc(r.name||"Anonymous")}</b>${r.verified?`<span class="vb" title="This person downloaded the plugin from this site">✓ Verified download</span>`:""}${stars(r.s)}<small>${day(r.at)}${r.v?" · v"+esc(r.v):""}</small></header><p>${esc(r.t)}</p></div></div>`).join("")||`<p style="color:var(--mute)">No reviews yet. Be the first.</p>`}`;
+  }
+  const more=P.filter(x=>x.id!==p.id).sort((x,y)=>(DLC[y.id]||0)-(DLC[x.id]||0)).slice(0,3);
+  const dlHref=`/api/download?id=${encodeURIComponent(p.id)}&vid=${encodeURIComponent(VID)}`;
+  $("#app").innerHTML=`<div class="crumb"><a href="#">Resources</a> / ${esc(p.category)}</div>
+  <h1 class="ptitle">${esc(p.name)} <span class="ver">v${esc(p.version)}</span></h1><p class="ptag">${esc(p.tagline)}</p>
+  <div class="pg"><aside class="side"><div class="box"><div class="price"><b>Download</b><span>Free</span></div>
+    ${p.fileUrl||p.link?`<a class="btn pri big" data-act="dl" href="${dlHref}"${p.fileUrl?"":` target="_blank" rel="noopener"`}>Download v${esc(p.version)}</a>`:`<button class="btn big" disabled>File coming soon</button>`}
+    <div class="msg" id="dMsg"></div>
+    <dl class="rows"><dt>Downloads</dt><dd>${(DLC[p.id]||0).toLocaleString()}</dd><dt>Rating</dt><dd>${R.length?stars(a)+" "+a.toFixed(1):"No reviews"}</dd><dt>Version</dt><dd>${esc(p.version)}</dd><dt>Minecraft</dt><dd>${esc(p.mc||"–")}</dd>${platsOf(p).length?`<dt>Works on</dt><dd class="tags" style="justify-content:flex-end">${tagHtml(p)}</dd>`:""}<dt>Released</dt><dd>${day(p.createdAt)}</dd><dt>Updated</dt><dd>${day(p.updatedAt||p.createdAt)}</dd></dl>
+    <div class="inc"><div>Download the plugin</div><div>Free updates</div><div>License key + support on <a href="${DISCORD}" target="_blank" rel="noopener">Discord</a></div></div></div>
+    ${more.length?`<div class="box"><h4>More from Echo</h4>${more.map(m=>`<a class="mini" href="#p-${esc(m.id)}"><div class="ban">${banner(m)}</div><div><b>${esc(m.name)}</b><small>↓ ${fmt(DLC[m.id]||0)} · ${stars(avg(m.id),"12px")}</small></div></a>`).join("")}</div>`:""}
+  </aside>
+  <main class="pm"><div class="tabs" role="tablist">${[["overview","Overview"],["updates",`Updates (${(p.updates||[]).length})`],["reviews",`Reviews (${R.length})`]].map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join("")}</div><div class="tb">${tb}</div></main></div>`;
+  if(tab==="reviews"){
+    let pickS=mine?.s||0;const paint=()=>document.querySelectorAll("#pick button").forEach(b=>b.classList.toggle("on",+b.dataset.s<=pickS));paint();
+    $("#pick").addEventListener("click",e=>{const b=e.target.closest("button");if(b){pickS=+b.dataset.s;paint()}});
+    $("#rForm").addEventListener("submit",e=>{e.preventDefault();saveReview(p,pickS,$("#rText").value.trim(),$("#rName").value.trim())});
+    $("#rDel")?.addEventListener("click",()=>saveReview(p,0,"",""));
+  }
+}
+
+async function saveReview(p,s,t,name){
+  const msg=$("#rMsg");
+  if(s===0&&t!==""){msg.textContent="Pick a star rating first.";msg.className="msg err";return}
+  if(s&&!name){msg.textContent="Add your name or Minecraft username.";msg.className="msg err";return}
+  if(name)ls.set("echoName",name);
+  msg.textContent="Saving…";msg.className="msg";
+  try{await api("/api/review",{id:p.id,vid:VID,name,s,t});document.activeElement?.blur?.();await load();const m=$("#rMsg");if(m)m.textContent=s?"Thanks, your review is posted.":"Review removed."}
+  catch(e){msg.textContent="Couldn't save your review: "+e.message;msg.className="msg err"}
+}
+
+// admin uploads go straight to Vercel Blob storage (works for big .jar files)
+let blobClient=null;
+async function uploadFile(file,folder){
+  if(!blobClient)blobClient=await import("https://esm.sh/@vercel/blob@0.27.1/client");
+  const clean=file.name.replace(/[^\w.\-]/g,"_");
+  const type=/\.jar$/i.test(file.name)?"application/java-archive":/\.zip$/i.test(file.name)?"application/zip":file.type||"application/octet-stream";
+  const r=await blobClient.upload(`${folder}/${Date.now()}-${clean}`,file,{access:"public",handleUploadUrl:"/api/upload",clientPayload:KEY,contentType:type});
+  return r.url;
+}
+
+function openForm(m,p){
+  mode=m;editId=p?.id||null;
+  $("#mTitle").textContent={new:"Upload a plugin",edit:"Edit "+(p?.name||""),update:"Post an update for "+(p?.name||"")}[m];
+  $("#fSave").textContent=m==="update"?"Post update":m==="edit"?"Save changes":"Publish";
+  document.querySelectorAll("#form [data-m]").forEach(el=>el.hidden=!el.dataset.m.split(" ").includes(m));
+  $("#f-name").value=p?.name||"";$("#f-tag").value=p?.tagline||"";$("#f-cat").value=p?.category||CATS[0];$("#f-mc").value=p?.mc||"Paper 1.21.11";
+  $("#f-ver").value=m==="update"?"":p?.version||"1.0.0";$("#f-desc").value=p?.desc||"";$("#f-notes").value="";$("#f-link").value=p?.link||"";document.querySelectorAll("#f-plats input").forEach(c=>c.checked=p?platsOf(p).includes(c.value):c.value==="Paper");$("#f-file").value="";$("#f-banner").value="";
+  $("#fMsg").textContent="";$("#fMsg").className="msg";$("#modal").hidden=false;
+}
+$("#form").addEventListener("submit",async e=>{
+  e.preventDefault();const msg=$("#fMsg"),btn=$("#fSave");
+  const v=id=>$(id).value.trim(),old=P.find(x=>x.id===editId);
+  if(mode!=="update"&&!v("#f-name")){msg.textContent="Give it a name.";msg.className="msg err";return}
+  if(mode!=="edit"&&!v("#f-ver")){msg.textContent="Add a version number.";msg.className="msg err";return}
+  if(v("#f-link")&&!/^https:\/\//.test(v("#f-link"))){msg.textContent="Links must start with https://";msg.className="msg err";return}
+  btn.disabled=true;msg.className="msg";msg.textContent="Uploading…";
+  try{
+    const now=Date.now(),f=$("#f-file").files[0],b=$("#f-banner").files[0];
+    const prod=old?{...old}:{createdAt:now,updates:[]};
+    if(mode!=="update")Object.assign(prod,{name:v("#f-name"),tagline:v("#f-tag"),category:$("#f-cat").value,mc:v("#f-mc"),desc:$("#f-desc").value.trim(),platforms:[...document.querySelectorAll("#f-plats input:checked")].map(c=>c.value)});
+    if(mode!=="edit")prod.version=v("#f-ver");
+    prod.link=v("#f-link");
+    if(f&&mode!=="edit"){msg.textContent="Uploading "+f.name+"…";prod.fileUrl=await uploadFile(f,"plugins");prod.fileName=f.name}
+    if(b&&mode!=="update"){msg.textContent="Uploading banner…";prod.bannerUrl=await uploadFile(b,"banners")}
+    if(mode==="new"){prod.id=(prod.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"plugin").slice(0,40)+"-"+Math.random().toString(36).slice(2,6);prod.updatedAt=now;prod.updates=[{v:prod.version,n:"First release",at:now}]}
+    if(mode==="update"){prod.updatedAt=now;prod.updates=[...(old.updates||[]),{v:prod.version,n:v("#f-notes"),at:now}]}
+    msg.textContent="Saving…";
+    await api("/api/products",{action:"save",product:prod});
+    $("#modal").hidden=true;await load();
+    if(mode==="new")location.hash="#p-"+prod.id;
+  }catch(err){msg.className="msg err";msg.textContent="Couldn't save: "+err.message}
+  btn.disabled=false;
+});
+$("#fCancel").onclick=()=>$("#modal").hidden=true;
+$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")$("#modal").hidden=true});
+$("#upBtn").onclick=()=>openForm("new");
+
+// admin login: the password is the ADMIN_PASSWORD you set on Vercel
+function setAdmin(on){admin=on;$("#upBtn").hidden=!on;$("#adminLink").textContent=on?"Log out":"Admin";render()}
+$("#adminLink").onclick=()=>{if(admin){KEY="";ls.set("echoAdmin","");setAdmin(false)}else{$("#l-pass").value="";$("#lMsg").textContent="";$("#loginM").hidden=false;$("#l-pass").focus()}};
+$("#lCancel").onclick=()=>$("#loginM").hidden=true;
+$("#loginF").addEventListener("submit",async e=>{
+  e.preventDefault();const pw=$("#l-pass").value;
+  try{KEY=pw;await api("/api/login",{});ls.set("echoAdmin",pw);$("#loginM").hidden=true;setAdmin(true)}
+  catch(err){KEY="";$("#lMsg").textContent=err.message;$("#lMsg").className="msg err"}
+});
+
+$("#app").addEventListener("click",async e=>{
+  const ch=e.target.closest("[data-chart]");
+  if(ch){chart=ch.dataset.chart;const old=document.querySelector(".seg i");const k=["dl","rate","new"].indexOf(chart);if(old)old.style.transform=`translateX(${k*100}%)`;setTimeout(render,old?180:0);return}
+  const t=e.target.closest("[data-cat],[data-plat],[data-tab],[data-act]");if(!t)return;
+  const p=P.find(x=>x.id===curPid);
+  if(t.dataset.plat){plat=t.dataset.plat;render()}
+  else if(t.dataset.cat){cat=t.dataset.cat;render()}
+  else if(t.dataset.tab){tab=t.dataset.tab;armDel=false;render()}
+  else{const a=t.dataset.act;
+    if(a==="new")openForm("new");
+    else if(a==="edit")openForm("edit",p);
+    else if(a==="update")openForm("update",p);
+    else if(a==="dl"){t.textContent="✓ Downloading";$("#dMsg").textContent="Drop the .jar into your server's plugins folder, then restart.";setTimeout(load,2500)}
+    else if(a==="del"){if(!armDel){armDel=true;render();return}
+      try{await api("/api/products",{action:"delete",id:p.id});location.hash="";await load()}catch(err){alert(err.message)}}
+  }
+});
+$("#app").addEventListener("change",e=>{if(e.target.id==="sort"){sort=e.target.value;render()}});
+$("#q").addEventListener("input",()=>{if(curPid)location.hash="";else render()});
+addEventListener("hashchange",render);
+render();
+if(KEY)api("/api/login",{}).then(()=>setAdmin(true)).catch(()=>{KEY="";ls.set("echoAdmin","")});
+load();
+setInterval(()=>{if(!document.hidden&&$("#modal").hidden)load()},30000);
+}
+</script>
+</body>
+</html>
