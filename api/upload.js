@@ -1,4 +1,5 @@
 import { handleUpload } from "@vercel/blob/client";
+import { validToken } from "./_lib.js";
 
 // Gives the admin's browser permission to upload a file straight to Vercel Blob
 export default async function handler(req, res) {
@@ -7,8 +8,7 @@ export default async function handler(req, res) {
       body: req.body,
       request: req,
       onBeforeGenerateToken: async (pathname, clientPayload) => {
-        const pw = process.env.ADMIN_PASSWORD;
-        if (!pw || clientPayload !== pw) throw new Error("Admin login needed");
+        if (!validToken(clientPayload)) throw new Error("Admin login needed");
         return {
           allowedContentTypes: [
             "application/java-archive", "application/x-java-archive", "application/zip",

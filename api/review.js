@@ -1,11 +1,12 @@
-import { redis, str, getProduct, limited } from "./_lib.js";
+import { redis, str, getProduct, limited, discordSafe } from "./_lib.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
-  if (await limited(req, "review", 8)) return res.status(429).json({ error: "Slow down a bit and try again in a minute." });
+  if ((await limited(req, "review", 6)) || (await limited(req, "reviewh", 20, 3600)))
+    return res.status(429).json({ error: "Slow down a bit and try again later." });
   const b = req.body || {};
   const id = str(b.id, 80), vid = str(b.vid, 80), s = Math.round(Number(b.s));
-  if (!vid || !(s >= 0 && s <= 5)) return res.status(400).json({ error: "Bad review" });
+  if (!/^[\w-]{8,80}$/.test(vid) || !(s >= 0 && s <= 5)) return res.status(400).json({ error: "Bad review" });
   const p = await getProduct(id);
   if (!p) return res.status(404).json({ error: "Plugin not found" });
 
@@ -28,11 +29,11 @@ export default async function handler(req, res) {
           allowed_mentions: { parse: [] },
           embeds: [{
             title: `${existed ? "Updated review" : "New review"} · ${p.name}`,
-            description: (t || "*No comment*").slice(0, 1500),
+            description: t ? discordSafe(t).slice(0, 3000) : "*No comment*",
             color: 0x3d8bff,
             fields: [
               { name: "Rating", value: "★".repeat(s) + "☆".repeat(5 - s), inline: true },
-              { name: "By", value: name, inline: true },
+              { name: "By", value: discordSafe(name), inline: true },
               { name: "Version", value: "v" + (p.version || "?"), inline: true },
               { name: "Verified download", value: verified ? "Yes ✅" : "No", inline: true },
             ],

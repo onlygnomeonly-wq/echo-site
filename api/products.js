@@ -40,7 +40,40 @@ export default async function handler(req, res) {
       updatedAt: Number(x.updatedAt) || n,
       updates: Array.isArray(x.updates) ? x.updates.slice(-100).map((u) => ({ v: str(u.v, 20), n: str(u.n, 3000), at: Number(u.at) || n })) : [],
     };
+    const before = await getProduct(id);
     await redis.hset("products", { [id]: JSON.stringify(p) });
+    // announce new plugins (and new versions) in Discord
+    const isNew = !before, newVersion = before && before.version !== p.version;
+    const hook = process.env.NEW_PLUGIN_WEBHOOK || process.env.DISCORD_WEBHOOK;
+    if (hook && (isNew || newVersion)) {
+      const site = "https://" + (req.headers["x-forwarded-host"] || req.headers.host);
+      const last = (p.updates || [])[p.updates.length - 1];
+      const fields = [
+        { name: "Version", value: "v" + p.version, inline: true },
+        p.categories.length && { name: "Category", value: p.categories.join(", "), inline: true },
+        p.platforms.length && { name: "Works on", value: p.platforms.join(", "), inline: true },
+        newVersion && last && last.n && { name: "What changed", value: last.n.slice(0, 1000) },
+      ].filter(Boolean);
+      try {
+        await fetch(hook, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            username: "Echo Development",
+            allowed_mentions: { parse: [] },
+            embeds: [{
+              title: (isNew ? "🆕 New plugin: " : "⬆️ Update: ") + p.name + (isNew ? "" : " v" + p.version),
+              url: site + "/p/" + id,
+              description: (p.tagline || "") + "\n\n[**Download here**](" + site + "/p/" + id + ")",
+              color: 0x3d8bff,
+              fields,
+              ...(p.bannerUrl ? { image: { url: p.bannerUrl } } : {}),
+              timestamp: new Date().toISOString(),
+            }],
+          }),
+        });
+      } catch (e) { /* plugin is saved even if Discord fails */ }
+    }
     return res.json({ ok: true, product: p });
   }
   res.status(400).json({ error: "Unknown action" });

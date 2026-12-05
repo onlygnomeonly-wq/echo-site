@@ -55,7 +55,8 @@ Vercel adds the secret keys for both of these automatically, so you don't copy a
 | Key | Value |
 |---|---|
 | `ADMIN_PASSWORD` | a strong password only you know (this is how you log in to upload) |
-| `DISCORD_WEBHOOK` | your Discord webhook link (see below) |
+| `DISCORD_WEBHOOK` | your Discord webhook link (see below). Reviews, new plugins and new versions get posted here |
+| `NEW_PLUGIN_WEBHOOK` | optional: a second webhook if you want new plugins and updates in a different channel, like a public #releases |
 
 **To get a Discord webhook:** in your Discord server, open the channel's settings (⚙️) and go to **Integrations → Webhooks → New Webhook**. Click **Copy Webhook URL**.
 
@@ -76,6 +77,10 @@ Never share the webhook link or your admin password with anyone.
 Every review that someone posts now shows up in your Discord channel. Reviews from people who downloaded the plugin get a **✓ Verified download** badge.
 
 ---
+
+## Sharing a plugin in Discord
+
+On a plugin page, click **Copy link for Discord**. The link looks like `your-site.vercel.app/p/echoadvent-ab12`. When you paste it in Discord, it shows a preview card with the plugin's main photo.
 
 ## Optional: use your own domain
 

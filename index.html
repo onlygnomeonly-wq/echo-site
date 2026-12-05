@@ -286,6 +286,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding
 @media(max-width:640px){.photos{grid-template-columns:1fr}}
 .dnote{margin:-6px 0 14px;font-size:13px;color:var(--ok);background:rgba(74,210,149,.1);border:1px solid rgba(74,210,149,.3);border-radius:8px;padding:7px 10px}
 .mbox h2{margin-bottom:14px}
+.btn.share{width:100%;margin-top:8px}
 </style>
 </head>
 <body>
@@ -359,7 +360,8 @@ const ls={get:k=>{try{return localStorage.getItem(k)||""}catch(e){return""}},set
 // each visitor gets a random id so the site knows who downloaded (for "Verified download") and which review is theirs
 let VID=ls.get("echoVid");
 if(!VID){VID=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));ls.set("echoVid",VID)}
-let KEY=ls.get("echoAdmin"),admin=false,loaded=false,failed=false;
+ls.set("echoAdmin","");// older versions saved the password here: wipe it
+let KEY=ls.get("echoToken"),admin=false,loaded=false,failed=false;
 let P=[],DLC={},RV={},plat="All",cat="All",sort="pop",tab="overview",curPid=null,armDel=false,mode="new",editId=null;
 
 const avg=pid=>{const r=RV[pid]||[];return r.length?r.reduce((a,x)=>a+x.s,0)/r.length:0};
@@ -440,7 +442,7 @@ function richText(t){
 }
 
 async function api(path,body){
-  const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json","x-admin-key":KEY},body:JSON.stringify(body)}:{cache:"no-store"});
+  const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json","x-admin-token":KEY},body:JSON.stringify(body)}:{cache:"no-store"});
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(j.error||("Error "+r.status));
   return j;
@@ -519,6 +521,7 @@ function renderProduct(p){
   <h1 class="ptitle">${esc(p.name)} <span class="ver">v${esc(p.version)}</span></h1><p class="ptag">${esc(p.tagline)}</p>
   <div class="pg"><aside class="side"><div class="box"><div class="price"><b>Download</b><span>Free</span></div>
     ${p.fileUrl||p.link?`<a class="btn pri big" data-act="dl" href="${dlHref}"${p.fileUrl?"":` target="_blank" rel="noopener"`}>Download v${esc(p.version)}</a>`:`<button class="btn big" disabled>File coming soon</button>`}
+    <button type="button" class="btn share" data-act="share"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Copy link for Discord</button>
     <div class="msg" id="dMsg"></div>
     <dl class="rows"><dt>Downloads</dt><dd>${(DLC[p.id]||0).toLocaleString()}</dd><dt>Rating</dt><dd>${R.length?stars(a)+" "+a.toFixed(1):"No reviews"}</dd><dt>Version</dt><dd>${esc(p.version)}</dd><dt>Minecraft</dt><dd>${esc(p.mc||"–")}</dd>${platsOf(p).length?`<dt>Works on</dt><dd class="tags" style="justify-content:flex-end">${tagHtml(p)}</dd>`:""}<dt>Released</dt><dd>${day(p.createdAt)}</dd><dt>Updated</dt><dd>${day(p.updatedAt||p.createdAt)}</dd></dl>
     <div class="inc"><div>Download the plugin</div><div>Free updates</div><div>License key + support on <a href="${DISCORD}" target="_blank" rel="noopener">Discord</a></div></div></div>
@@ -634,11 +637,11 @@ $("#upBtn").onclick=()=>openForm("new");
 
 // admin login: the password is the ADMIN_PASSWORD you set on Vercel
 function setAdmin(on){admin=on;$("#upBtn").hidden=!on;$("#adminLink").textContent=on?"Log out":"Admin";render()}
-$("#adminLink").onclick=()=>{if(admin){KEY="";ls.set("echoAdmin","");setAdmin(false)}else{$("#l-pass").value="";$("#lMsg").textContent="";$("#loginM").hidden=false;$("#l-pass").focus()}};
+$("#adminLink").onclick=()=>{if(admin){KEY="";ls.set("echoToken","");setAdmin(false)}else{$("#l-pass").value="";$("#lMsg").textContent="";$("#loginM").hidden=false;$("#l-pass").focus()}};
 $("#lCancel").onclick=()=>$("#loginM").hidden=true;
 $("#loginF").addEventListener("submit",async e=>{
   e.preventDefault();const pw=$("#l-pass").value;
-  try{KEY=pw;await api("/api/login",{});ls.set("echoAdmin",pw);$("#loginM").hidden=true;setAdmin(true)}
+  try{const r=await api("/api/login",{password:pw});KEY=r.token;ls.set("echoToken",KEY);$("#l-pass").value="";$("#loginM").hidden=true;setAdmin(true)}
   catch(err){KEY="";$("#lMsg").textContent=err.message;$("#lMsg").className="msg err"}
 });
 
@@ -656,6 +659,7 @@ $("#app").addEventListener("click",async e=>{
     if(a==="new")openForm("new");
     else if(a==="edit")openForm("edit",p);
     else if(a==="update")openForm("update",p);
+    else if(a==="share"){const url=location.origin+"/p/"+p.id;try{await navigator.clipboard.writeText(url);t.lastChild.textContent="Link copied ✓";$("#dMsg").textContent="Paste it in Discord to show a preview card."}catch(err){$("#dMsg").textContent=url}setTimeout(()=>{if(t.isConnected)t.lastChild.textContent="Copy link for Discord"},2500)}
     else if(a==="dl"){t.textContent="✓ Downloading";$("#dMsg").textContent="Drop the .jar into your server's plugins folder, then restart.";setTimeout(load,2500)}
     else if(a==="del"){if(!armDel){armDel=true;render();return}
       try{await api("/api/products",{action:"delete",id:p.id});location.hash="";await load()}catch(err){alert(err.message)}}
@@ -665,7 +669,7 @@ $("#app").addEventListener("change",e=>{if(e.target.id==="sort"){sort=e.target.v
 $("#q").addEventListener("input",()=>{if(curPid)location.hash="";else render()});
 addEventListener("hashchange",render);
 render();
-if(KEY)api("/api/login",{}).then(()=>setAdmin(true)).catch(()=>{KEY="";ls.set("echoAdmin","")});
+if(KEY)api("/api/login",{check:true}).then(()=>setAdmin(true)).catch(()=>{KEY="";ls.set("echoToken","")});
 load();
 setInterval(()=>{if(!document.hidden&&$("#modal").hidden)load()},30000);
 }
