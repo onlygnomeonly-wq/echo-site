@@ -239,6 +239,33 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding
 .linkbtn{background:none;border:0;color:var(--ice);font:inherit;cursor:pointer;padding:0}
 .linkbtn:hover{text-decoration:underline}
 .rform input{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;font:16px "Noto Sans",sans-serif;padding:10px;margin-bottom:8px}
+.gview{position:relative;border-radius:10px;overflow:hidden;background:#05080e}
+.gtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gtrack::-webkit-scrollbar{display:none}
+.gtrack>img,.gtrack>.gslide{flex:0 0 100%;width:100%;aspect-ratio:16/8;scroll-snap-align:center;min-width:0}
+.gtrack>img{object-fit:contain;cursor:zoom-in;background:#05080e;display:block}
+.gslide{position:relative}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(10,15,23,.78);color:#fff;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:background .15s,border-color .15s;z-index:2}
+.gnav:hover{background:var(--blue);border-color:var(--blue)}
+.gnav.l{left:10px}
+.gnav.r{right:10px}
+.gcount{position:absolute;right:10px;bottom:10px;background:rgba(10,15,23,.78);border-radius:6px;padding:2px 8px;font:600 12px "JetBrains Mono",monospace;z-index:2}
+.gthumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:4px}
+.gthumbs button{flex:none;width:100px;aspect-ratio:16/9;border-radius:7px;overflow:hidden;border:2px solid transparent;padding:0;background:#070b14;cursor:pointer;opacity:.55;transition:opacity .15s,border-color .15s}
+.gthumbs button:hover{opacity:.85}
+.gthumbs button.on{border-color:var(--blue);opacity:1}
+.gthumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.lightbox{position:fixed;inset:0;z-index:40;background:rgba(2,4,8,.94);display:grid;place-items:center;padding:60px 16px;animation:fade .2s ease-out}
+.lightbox img{max-width:100%;max-height:84vh;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.lightbox .gnav{position:fixed}
+.lbx{position:fixed;top:14px;right:14px;z-index:41}
+.lbc{position:fixed;top:22px;left:50%;transform:translateX(-50%);font:600 13px "JetBrains Mono",monospace;color:var(--mute)}
+.shotlist{display:flex;flex-wrap:wrap;gap:8px}
+.shotlist:empty{display:none}
+.shotlist div{position:relative;width:110px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#05080e}
+.shotlist img{width:100%;height:100%;object-fit:cover;display:block}
+.shotlist button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.75);color:#fff;cursor:pointer;font-size:15px;line-height:1}
+.shotlist button:hover{background:var(--red)}
 </style>
 </head>
 <body>
@@ -266,7 +293,9 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding
     <label class="w" data-m="new edit">Description <span class="hint">Blank line = new paragraph, "# " = heading, "- " = bullet</span><textarea id="f-desc" rows="7"></textarea></label>
     <label class="w" data-m="update">What changed<textarea id="f-notes" rows="4" placeholder="- Fixed the /rtpq queue&#10;- New config option"></textarea></label>
     <label data-m="new update">Plugin file (.jar or .zip) <span class="hint">Up to 100 MB</span><input id="f-file" type="file" accept=".jar,.zip"></label>
-    <label data-m="new edit">Banner image <span class="hint">Optional, wide image</span><input id="f-banner" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+    <label data-m="new edit">Main photo <span class="hint">Shown first, wide image works best</span><input id="f-banner" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+    <label class="w" data-m="new edit">More photos <span class="hint">Pick several at once (up to 12). People swipe through them after the main photo</span><input id="f-shots" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple></label>
+    <div class="w shotlist" id="f-shotlist" data-m="edit"></div>
     <label class="w" data-m="new edit update">Or a download link <span class="hint">Used if there is no uploaded file</span><input id="f-link" type="url" placeholder="https://"></label>
   </div>
   <div class="msg" id="fMsg"></div>
@@ -279,6 +308,8 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding
   <div class="msg" id="lMsg"></div>
   <div class="mact"><button type="button" class="btn" id="lCancel">Cancel</button><button class="btn pri">Log in</button></div>
 </form></div>
+
+<div class="lightbox" id="lb" hidden><span class="lbc" id="lbCount"></span><button type="button" class="btn lbx" id="lbClose">Close ✕</button><button type="button" class="gnav l" id="lbPrev" aria-label="Previous photo">‹</button><img id="lbImg" alt="Photo"><button type="button" class="gnav r" id="lbNext" aria-label="Next photo">›</button></div>
 
 <script>
 {
@@ -309,6 +340,36 @@ let P=[],DLC={},RV={},plat="All",cat="All",sort="pop",tab="overview",curPid=null
 
 const avg=pid=>{const r=RV[pid]||[];return r.length?r.reduce((a,x)=>a+x.s,0)/r.length:0};
 const stars=(a,sz)=>`<span class="st" style="--v:${(a/5*100).toFixed(0)}%;${sz?"font-size:"+sz:""}" aria-label="${a.toFixed(1)} out of 5">★★★★★</span>`;
+const shots=p=>Array.isArray(p.screenshots)?p.screenshots.filter(u=>safeUrl(u)):[];
+function gallery(p){
+  const S=shots(p),main=safeUrl(p.bannerUrl);
+  if(!S.length)return`<div class="ban">${banner(p)}</div>`;
+  const imgs=main?[p.bannerUrl,...S]:S,off=main?0:1,n=imgs.length+off;
+  const slides=(main?"":`<div class="gslide">${banner(p)}</div>`)+imgs.map((u,i)=>`<img src="${safeUrl(u)}" alt="${i||!main?"Screenshot "+(i+off):"Main photo"}" data-i="${i}" loading="lazy">`).join("");
+  const thumbs=(main?"":`<button type="button" data-gi="0" class="on" aria-label="Main photo"><img src="${LOGO}" alt=""></button>`)+imgs.map((u,i)=>`<button type="button" data-gi="${i+off}" class="${i+off?"":"on"}" aria-label="Photo ${i+off+1}"><img src="${safeUrl(u)}" alt=""></button>`).join("");
+  return`<div class="gal"><div class="gview"><div class="gtrack" id="gtrack">${slides}</div><button type="button" class="gnav l" data-g="-1" aria-label="Previous photo">‹</button><button type="button" class="gnav r" data-g="1" aria-label="Next photo">›</button><span class="gcount" id="gcount">1 / ${n}</span></div><div class="gthumbs">${thumbs}</div></div>`;
+}
+function wireGallery(p){
+  const tr=$("#gtrack");if(!tr)return;
+  const S=shots(p),main=safeUrl(p.bannerUrl),imgs=main?[p.bannerUrl,...S]:S,n=tr.children.length;
+  const cur=()=>Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));
+  const go=i=>{i=(i+n)%n;tr.scrollTo({left:i*tr.clientWidth,behavior:RM?"auto":"smooth"})};
+  tr.addEventListener("scroll",()=>{const i=cur();$("#gcount").textContent=(i+1)+" / "+n;document.querySelectorAll(".gthumbs button").forEach((b,k)=>b.classList.toggle("on",k===i))},{passive:true});
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>go(cur()+ +b.dataset.g));
+  document.querySelectorAll("[data-gi]").forEach(b=>b.onclick=()=>go(+b.dataset.gi));
+  tr.onclick=e=>{const im=e.target.closest("img[data-i]");if(im)openLb(imgs,+im.dataset.i)};
+}
+let LB=[],lbI=0;
+function showLb(){$("#lbImg").src=LB[lbI];$("#lbPrev").hidden=$("#lbNext").hidden=LB.length<2;$("#lbCount").textContent=(lbI+1)+" / "+LB.length}
+function openLb(S,i){LB=S;lbI=i;showLb();$("#lb").hidden=false}
+$("#lbPrev").onclick=e=>{e.stopPropagation();lbI=(lbI-1+LB.length)%LB.length;showLb()};
+$("#lbNext").onclick=e=>{e.stopPropagation();lbI=(lbI+1)%LB.length;showLb()};
+$("#lbClose").onclick=()=>$("#lb").hidden=true;
+$("#lb").addEventListener("click",e=>{if(e.target.id==="lb")$("#lb").hidden=true});
+addEventListener("keydown",e=>{if($("#lb").hidden)return;if(e.key==="Escape")$("#lb").hidden=true;else if(e.key==="ArrowLeft")$("#lbPrev").click();else if(e.key==="ArrowRight")$("#lbNext").click()});
+let editShots=[];
+function renderShotList(){$("#f-shotlist").innerHTML=editShots.map((u,i)=>`<div><img src="${safeUrl(u)}" alt=""><button type="button" data-rm="${i}" aria-label="Remove screenshot">×</button></div>`).join("")}
+$("#f-shotlist").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b){editShots.splice(+b.dataset.rm,1);renderShotList()}});
 const banner=p=>safeUrl(p.bannerUrl)?`<img src="${safeUrl(p.bannerUrl)}" alt="">`:`<div class="gen">${RINGS}<img src="${LOGO}" alt=""><b>${esc(p.name)}</b><span>${esc(p.tagline)}</span></div>`;
 function richText(t){
   return esc(t||"").split(/\n{2,}/).map(b=>{
@@ -384,7 +445,7 @@ function homeSide(){
 function renderProduct(p){
   const R=RV[p.id]||[],a=avg(p.id),ups=(p.updates||[]).slice().reverse(),mine=R.find(r=>r.mine);
   let tb="";
-  if(tab==="overview")tb=`<div class="ban">${banner(p)}</div><div class="desc">${richText(p.desc)||"<p>No description yet.</p>"}</div>
+  if(tab==="overview")tb=`${gallery(p)}<div class="desc">${richText(p.desc)||"<p>No description yet.</p>"}</div>
     ${admin?`<div class="adminrow"><button class="btn" data-act="edit">Edit details</button><button class="btn" data-act="update">Post update / new file</button><button class="btn danger" data-act="del">${armDel?"Click again to delete":"Delete"}</button></div>`:""}`;
   else if(tab==="updates")tb=ups.length?ups.map(u=>`<div class="up"><b>v${esc(u.v)}</b> <small style="color:var(--mute)">${day(u.at)}</small><p>${esc(u.n||"")}</p></div>`).join(""):`<p style="color:var(--mute)">No updates posted yet.</p>`;
   else{
@@ -405,6 +466,7 @@ function renderProduct(p){
     ${more.length?`<div class="box"><h4>More from Echo</h4>${more.map(m=>`<a class="mini" href="#p-${esc(m.id)}"><div class="ban">${banner(m)}</div><div><b>${esc(m.name)}</b><small>↓ ${fmt(DLC[m.id]||0)} · ${stars(avg(m.id),"12px")}</small></div></a>`).join("")}</div>`:""}
   </aside>
   <main class="pm"><div class="tabs" role="tablist">${[["overview","Overview"],["updates",`Updates (${(p.updates||[]).length})`],["reviews",`Reviews (${R.length})`]].map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join("")}</div><div class="tb">${tb}</div></main></div>`;
+  if(tab==="overview")wireGallery(p);
   if(tab==="reviews"){
     let pickS=mine?.s||0;const paint=()=>document.querySelectorAll("#pick button").forEach(b=>b.classList.toggle("on",+b.dataset.s<=pickS));paint();
     $("#pick").addEventListener("click",e=>{const b=e.target.closest("button");if(b){pickS=+b.dataset.s;paint()}});
@@ -439,7 +501,8 @@ function openForm(m,p){
   $("#fSave").textContent=m==="update"?"Post update":m==="edit"?"Save changes":"Publish";
   document.querySelectorAll("#form [data-m]").forEach(el=>el.hidden=!el.dataset.m.split(" ").includes(m));
   $("#f-name").value=p?.name||"";$("#f-tag").value=p?.tagline||"";$("#f-cat").value=p?.category||CATS[0];$("#f-mc").value=p?.mc||"Paper 1.21.11";
-  $("#f-ver").value=m==="update"?"":p?.version||"1.0.0";$("#f-desc").value=p?.desc||"";$("#f-notes").value="";$("#f-link").value=p?.link||"";document.querySelectorAll("#f-plats input").forEach(c=>c.checked=p?platsOf(p).includes(c.value):c.value==="Paper");$("#f-file").value="";$("#f-banner").value="";
+  $("#f-ver").value=m==="update"?"":p?.version||"1.0.0";$("#f-desc").value=p?.desc||"";$("#f-notes").value="";$("#f-link").value=p?.link||"";document.querySelectorAll("#f-plats input").forEach(c=>c.checked=p?platsOf(p).includes(c.value):c.value==="Paper");$("#f-file").value="";$("#f-banner").value="";$("#f-shots").value="";
+  editShots=p?shots(p).slice():[];renderShotList();
   $("#fMsg").textContent="";$("#fMsg").className="msg";$("#modal").hidden=false;
 }
 $("#form").addEventListener("submit",async e=>{
@@ -457,6 +520,11 @@ $("#form").addEventListener("submit",async e=>{
     prod.link=v("#f-link");
     if(f&&mode!=="edit"){msg.textContent="Uploading "+f.name+"…";prod.fileUrl=await uploadFile(f,"plugins");prod.fileName=f.name}
     if(b&&mode!=="update"){msg.textContent="Uploading banner…";prod.bannerUrl=await uploadFile(b,"banners")}
+    if(mode!=="update"){
+      const add=[...$("#f-shots").files].slice(0,Math.max(0,12-editShots.length)),up=[];
+      for(let i=0;i<add.length;i++){msg.textContent=`Uploading screenshot ${i+1} of ${add.length}…`;up.push(await uploadFile(add[i],"screenshots"))}
+      prod.screenshots=[...editShots,...up].slice(0,12);
+    }
     if(mode==="new"){prod.id=(prod.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"plugin").slice(0,40)+"-"+Math.random().toString(36).slice(2,6);prod.updatedAt=now;prod.updates=[{v:prod.version,n:"First release",at:now}]}
     if(mode==="update"){prod.updatedAt=now;prod.updates=[...(old.updates||[]),{v:prod.version,n:v("#f-notes"),at:now}]}
     msg.textContent="Saving…";

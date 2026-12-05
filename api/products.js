@@ -11,7 +11,7 @@ export default async function handler(req, res) {
     if (!p) return res.status(404).json({ error: "Not found" });
     await redis.hdel("products", id);
     await redis.del("dl:" + id, "dlv:" + id, "rv:" + id);
-    const files = [p.fileUrl, p.bannerUrl].filter((u) => u && u.includes(".blob.vercel-storage.com"));
+    const files = [p.fileUrl, p.bannerUrl, ...(p.screenshots || [])].filter((u) => u && u.includes(".blob.vercel-storage.com"));
     if (files.length) await del(files).catch(() => {});
     return res.json({ ok: true });
   }
@@ -34,6 +34,7 @@ export default async function handler(req, res) {
       fileUrl: https(x.fileUrl),
       fileName: str(x.fileName, 120),
       bannerUrl: https(x.bannerUrl),
+      screenshots: Array.isArray(x.screenshots) ? x.screenshots.map(https).filter(Boolean).slice(0, 12) : [],
       createdAt: Number(x.createdAt) || n,
       updatedAt: Number(x.updatedAt) || n,
       updates: Array.isArray(x.updates) ? x.updates.slice(-100).map((u) => ({ v: str(u.v, 20), n: str(u.n, 3000), at: Number(u.at) || n })) : [],
